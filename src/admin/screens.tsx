@@ -181,8 +181,13 @@ export function LibraryScreen() {
 const notJournal = (item: Obj) => item.id !== JOURNAL_ID && item.firmId !== JOURNAL_ID;
 const onlyJournal = (item: Obj) => item.firmId === JOURNAL_ID;
 const firmFields = (isJournal: boolean): Field[] => [
-  ...(isJournal ? [] : [{ type: "text", key: "name", label: "Firm name", required: true } as Field]),
-  { type: "textarea", key: "note", label: "Description", hint: isJournal ? "Shown above the ETW Journal ad cards on the Brokers page." : undefined },
+  ...(isJournal
+    ? [
+        { type: "text", key: "sectionTitle", label: "Section heading", placeholder: "ETW Journal" } as Field,
+        { type: "textarea", key: "sectionSubtitle", label: "Section intro", placeholder: "Our own trading journal. Current offers and what's new." } as Field,
+      ]
+    : [{ type: "text", key: "name", label: "Firm name", required: true } as Field]),
+  { type: "textarea", key: "note", label: "Description", hint: isJournal ? "Shown next to the logo, above the ad cards." : undefined },
   { type: "url", key: "ctaUrl", label: isJournal ? "Journal link" : "Partner link", hint: isJournal ? "Where the button and the ad cards send people, e.g. your sign-up page." : undefined },
   { type: "text", key: "ctaLabel", label: "Button text", placeholder: isJournal ? "Try ETW Journal" : "Visit FundedNext" },
   { type: "text", key: "promoCode", label: "Default discount code", hint: "Optional. Cards can also have their own code." },
@@ -214,12 +219,12 @@ function CardsList({ journal }: { journal: boolean }) {
     title: journal ? "ETW Journal ad cards" : "Promotion cards",
     singular: "card",
     description: journal
-      ? "Ad images for ETW Journal on the Brokers page. Visitors can preview, download and click through. Expired cards hide themselves."
+      ? "Ad images for the ETW Journal section on the Partners page. Visitors can preview, download and click through. Expired cards hide themselves."
       : "Marketing images visitors can preview, download and claim. Expired cards hide themselves.",
     emptyText: journal || firms.length ? undefined : "Add a firm under Promotion firms first, then add its cards here.",
     newItem: () => ({ id: uid("card_"), firmId: journal ? JOURNAL_ID : firms[0]?.id ?? "", category: "", title: "", imageUrl: "", expiry: "", promoCode: "", linkUrl: "" }),
     row: (c) => ({ title: c.title || "Untitled card", subtitle: journal ? c.category : firmName(c.firmId), meta: journal ? "" : c.category, image: c.imageUrl, status: c.expiry && new Date(c.expiry).getTime() < Date.now() - 86_400_000 ? "expired" : undefined }),
-    viewUrl: () => "/brokers#promotions",
+    viewUrl: () => (journal ? "/brokers#journal" : "/brokers#promotions"),
     fields: [
       { type: "image", key: "imageUrl", label: "Card image", folder: journal ? "etw-journal" : "prop-firm-cards", aspect: "square" },
       { type: "text", key: "title", label: "Title", required: true },
@@ -271,9 +276,9 @@ export function JournalDetailsScreen() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-display text-[2.4rem] font-semibold text-navy">ETW Journal link & description</h1>
-          <p className="mt-1 text-muted">Shown with the ETW Journal tab in Current offers on the Brokers page. It appears once you add a link or an ad card.</p>
+          <p className="mt-1 text-muted">ETW Journal has its own section on the Partners page. It appears once you add a link or an ad card.</p>
         </div>
-        <a href="/brokers#promotions" target="_blank" rel="noopener noreferrer" className="btn-line btn-sm shrink-0 text-navy">View on site<ExternalLink size={15} /></a>
+        <a href="/brokers#journal" target="_blank" rel="noopener noreferrer" className="btn-line btn-sm shrink-0 text-navy">View on site<ExternalLink size={15} /></a>
       </div>
       <div className="mt-8">
         {isLoading ? <p className="text-muted">Loading…</p> : <FieldList fields={firmFields(true)} value={value as unknown as Obj} onChange={(v) => setValue(v as unknown as Firm)} />}

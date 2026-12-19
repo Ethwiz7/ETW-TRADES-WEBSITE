@@ -133,7 +133,7 @@ export type BookStoreSettings = { section: SectionHeader; books: Book[] };
 /** ETW Journal sits alongside the prop firms in the promotions document under this id. */
 export const JOURNAL_ID = "etw-journal";
 
-export type Firm = { id: string; name: string; logoUrl: string; note: string; ctaLabel: string; ctaUrl: string; promoCode: string };
+export type Firm = { id: string; name: string; logoUrl: string; note: string; ctaLabel: string; ctaUrl: string; promoCode: string; sectionTitle?: string; sectionSubtitle?: string };
 export type PromoCard = { id: string; firmId: string; category: string; title: string; imageUrl: string; expiry: string; promoCode: string; linkUrl: string };
 export type PropFirmSettings = { section: SectionHeader & { enabled: boolean; disclaimer: string }; firms: Firm[]; cards: PromoCard[] };
 

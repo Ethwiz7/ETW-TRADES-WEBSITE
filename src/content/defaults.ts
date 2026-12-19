@@ -42,7 +42,7 @@ export const defaults: SettingsMap = {
       { title: "Free education", body: "Lessons, videos and downloadable guides on structure, risk and execution.", href: "/education", icon: "education", linkLabel: "Start learning" },
       { title: "Mentorship", body: "Learn the ETW process with a mentor reviewing your real trades.", href: "/#mentorship", icon: "mentorship", linkLabel: "See the plans" },
       { title: "Broker & prop firm deals", body: "Partners we use, with discount codes for ETW traders.", href: "/brokers", icon: "partners", linkLabel: "View partners" },
-      { title: "ETW Journal", body: "Our trading journal, with the current offers for ETW traders.", href: "/brokers#promotions", icon: "journal", linkLabel: "See the journal" },
+      { title: "ETW Journal", body: "Our trading journal, with the current offers for ETW traders.", href: "/brokers#journal", icon: "journal", linkLabel: "See the journal" },
     ],
     sections: [
       { key: "routes", enabled: true },
@@ -128,7 +128,7 @@ export const defaults: SettingsMap = {
     section: {
       enabled: true,
       title: "Current offers",
-      subtitle: "Offers on ETW Journal and from our prop firm partners. Preview a card, copy the code and claim it.",
+      subtitle: "Current offers from our prop firm partners. Preview a card, copy the code and claim it.",
       disclaimer: "Some links are partner links. They never change the price you pay. Always do your own checks before funding an account.",
     },
     firms: [],
