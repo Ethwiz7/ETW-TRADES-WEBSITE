@@ -72,9 +72,9 @@ export function GlobeLines({ className = "" }: { className?: string }) {
   );
 }
 
-export function SectionHead({ title, subtitle, light = false, children }: { title: string; subtitle?: string; light?: boolean; children?: ReactNode }) {
+export function SectionHead({ title, subtitle, light = false, center = false, children }: { title: string; subtitle?: string; light?: boolean; center?: boolean; children?: ReactNode }) {
   return (
-    <div className="max-w-3xl">
+    <div className={`max-w-3xl ${center ? "mx-auto text-center [&_p]:mx-auto" : ""}`}>
       <h2 className={`section-title ${light ? "!text-white" : ""}`}>{title}</h2>
       {subtitle && <p className={`section-sub ${light ? "!text-white/70" : ""}`}>{subtitle}</p>}
       {children}

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Search } from "lucide-react";
-import { PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { Search } from "lucide-react";
+import { Breadcrumbs, PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { img } from "@/lib/image";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { formatDate, readingMinutes, safeHtml } from "@/lib/format";
@@ -32,7 +33,7 @@ export default function Blog() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} />
+      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Blog" }]} />
       <section className="shell py-12 md:py-16">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <Filters label="Filter posts by category" options={categories} value={category} onChange={setCategory} />
@@ -47,7 +48,7 @@ export default function Blog() {
 
         {showLead && (
           <Link href={`/blog/${lead.id}`} className="group mt-10 grid items-center gap-8 border-b border-line pb-12 md:grid-cols-[1.2fr_1fr]">
-            {lead.image ? <img src={lead.image} alt="" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-navy" />}
+            {lead.image ? <img src={img(lead.image, 1000)} alt="" fetchPriority="high" decoding="async" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-navy" />}
             <div>
               <p className="text-sm text-muted">{lead.category}{postDate(lead) && <>, {postDate(lead)}</>}</p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold text-navy decoration-amber decoration-[3px] underline-offset-[6px] group-hover:underline">{lead.title}</h2>
@@ -59,7 +60,7 @@ export default function Blog() {
         <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {(showLead ? rest : visible).map((post) => (
             <Link key={post.id} href={`/blog/${post.id}`} className="group block">
-              {post.image ? <img src={post.image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-paper ring-1 ring-line" />}
+              {post.image ? <img src={img(post.image, 640)} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-paper ring-1 ring-line" />}
               <p className="mt-4 text-sm text-muted">{post.category}{postDate(post) && <>, {postDate(post)}</>}</p>
               <h3 className="mt-1 text-[1.35rem] font-semibold text-navy decoration-amber decoration-2 underline-offset-4 group-hover:underline">{post.title}</h3>
               <p className="mt-1.5 line-clamp-2 text-muted">{post.excerpt}</p>
@@ -92,14 +93,14 @@ export function PostPage() {
     <PageShell>
       <article className="bg-white">
         <div className="shell py-12 md:py-16">
-          <Link href="/blog" className="inline-flex items-center gap-2 font-medium text-navy hover:underline"><ArrowLeft size={17} />All posts</Link>
-          <header className="mx-auto mt-10 max-w-3xl">
+          <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} className="mx-auto max-w-3xl" />
+          <header className="mx-auto mt-8 max-w-3xl">
             <p className="text-muted">{post.category}{postDate(post) && <>, {postDate(post)}</>}{minutes > 0 && <>, {minutes} min read</>}</p>
-            <h1 className="mt-3 font-display text-[clamp(2.3rem,5.4vw,4.2rem)] font-semibold text-navy">{post.title}</h1>
+            <h1 className="mt-3 font-display text-[clamp(2rem,4.4vw,3.2rem)] font-semibold text-navy">{post.title}</h1>
             <p className="mt-5 text-xl text-muted">{post.excerpt}</p>
           </header>
-          {post.image && <img src={post.image} alt="" className="mx-auto mt-10 max-h-[560px] w-full max-w-5xl rounded-[var(--radius-panel)] object-cover" />}
-          <div className="prose-etw mx-auto mt-12" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
+          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-4xl rounded-[var(--radius-panel)] bg-mist" />}
+          <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
         </div>
       </article>
       {more.length > 0 && (

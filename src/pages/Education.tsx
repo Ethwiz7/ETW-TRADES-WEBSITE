@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Clock3, Download, FileText, PlayCircle } from "lucide-react";
-import { PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { Clock3, Download, FileText, PlayCircle } from "lucide-react";
+import { Breadcrumbs, PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { img } from "@/lib/image";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { formatBytes } from "@/lib/upload";
@@ -37,7 +38,7 @@ export default function Education() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} />
+      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Education" }]} />
       <section className="shell py-12 md:py-16">
         <Filters label="Filter lessons by topic" options={categories} value={category} onChange={setCategory} />
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -57,7 +58,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
     <Link href={`/education/${lesson.id}`} className="group block">
       <div className="relative overflow-hidden rounded-[var(--radius-media)] bg-navy">
         {lesson.image ? (
-          <img src={lesson.image} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src={img(lesson.image, 640)} alt="" loading="lazy" decoding="async" width="640" height="400" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
           <div className="grid aspect-[16/10] place-items-center p-6 text-center font-display text-2xl font-semibold text-white">{lesson.badge || lesson.title}</div>
         )}
@@ -82,7 +83,7 @@ function Library() {
         <ul className="mt-10 grid gap-4 md:grid-cols-2">
           {data.items.map((item) => (
             <li key={item.id} className="grid grid-cols-[88px_1fr] gap-5 rounded-[var(--radius-panel)] border border-line p-4">
-              {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover" /> : <div className="grid aspect-[3/4] place-items-center rounded-lg bg-paper text-navy"><FileText size={30} /></div>}
+              {item.thumbnailUrl ? <img src={img(item.thumbnailUrl, 200)} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover" /> : <div className="grid aspect-[3/4] place-items-center rounded-lg bg-paper text-navy"><FileText size={30} /></div>}
               <div className="flex flex-col">
                 {item.category && <p className="text-sm text-muted">{item.category}</p>}
                 <h3 className="text-lg font-semibold text-navy">{item.title}</h3>
@@ -115,24 +116,29 @@ export function LessonPage() {
 
   return (
     <PageShell>
-      <article className="shell py-12 md:py-16">
-        <Link href="/education" className="inline-flex items-center gap-2 font-medium text-navy hover:underline"><ArrowLeft size={17} />All lessons</Link>
-        <header className="mt-8 max-w-4xl">
+      <article className="shell py-10 md:py-14">
+        <div className="mx-auto max-w-3xl">
+        <Breadcrumbs items={[{ label: "Education", href: "/education" }, { label: lesson.title }]} />
+        <header className="mt-8">
           <p className="flex flex-wrap items-center gap-2 text-muted">
             <span className="tag">{lesson.category}</span>
             {minutes > 0 && <span className="inline-flex items-center gap-1.5 text-sm"><Clock3 size={15} />{minutes} min {lesson.type === "Video" ? "watch" : "read"}</span>}
           </p>
-          <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,4rem)] font-semibold text-navy">{lesson.title}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">{lesson.description}</p>
+          <h1 className="mt-4 font-display text-[clamp(2rem,4.4vw,3.2rem)] font-semibold text-navy">{lesson.title}</h1>
+          {lesson.description && <p className="mt-4 text-lg text-muted">{lesson.description}</p>}
         </header>
+        </div>
         {embed ? (
-          <div className="mt-10 aspect-video overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
+          <div className="mx-auto mt-10 aspect-video max-w-4xl overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
             <iframe src={embed} title={lesson.title} className="h-full w-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
           </div>
         ) : lesson.image ? (
-          <img src={lesson.image} alt="" className="mt-10 max-h-[520px] w-full rounded-[var(--radius-panel)] object-cover" />
+          <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-4xl rounded-[var(--radius-panel)] bg-mist" />
         ) : null}
-        {lesson.content && <div className="prose-etw mt-12" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
+        {lesson.content && <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
+        <div className="mx-auto mt-16 max-w-3xl border-t border-line pt-8">
+          <Link href="/education" className="btn-soft">Back to all lessons</Link>
+        </div>
       </article>
     </PageShell>
   );

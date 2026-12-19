@@ -1,5 +1,4 @@
 import { Link, useParams } from "wouter";
-import { ArrowLeft } from "lucide-react";
 import { PageHero, PageShell, usePageMeta } from "@/components/layout";
 import { useSettings } from "@/content/hooks";
 import { safeHtml } from "@/lib/format";
@@ -12,7 +11,7 @@ export default function LegalCenter() {
 
   return (
     <PageShell>
-      <PageHero title={legal.title} subtitle={legal.subtitle} />
+      <PageHero title={legal.title} subtitle={legal.subtitle} crumbs={[{ label: legal.title }]} />
       <section className="shell grid gap-14 py-14 lg:grid-cols-[1fr_1fr]">
         <div>
           <h2 className="font-display text-3xl font-semibold text-navy">Policies</h2>
@@ -59,11 +58,9 @@ export function LegalPage() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.updated ? `Effective ${page.updated}` : undefined}>
-        <Link href="/legal" className="mt-6 inline-flex items-center gap-2 font-medium text-navy hover:underline"><ArrowLeft size={17} />{legal.title}</Link>
-      </PageHero>
+      <PageHero title={page.title} subtitle={page.updated ? `Effective ${page.updated}` : undefined} crumbs={[{ label: legal.title, href: "/legal" }, { label: page.title }]} />
       <div className="shell py-14">
-        <div className="prose-etw" dangerouslySetInnerHTML={{ __html: safeHtml(page.content) }} />
+        <div className="prose-etw mx-auto max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(page.content) }} />
       </div>
     </PageShell>
   );

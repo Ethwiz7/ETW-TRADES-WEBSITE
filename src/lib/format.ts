@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { img } from "./image";
 
 /** Sanitises admin-written HTML and makes outside links open safely in a new tab. */
 export function safeHtml(html: string | undefined): string {
@@ -10,13 +11,20 @@ export function safeHtml(html: string | undefined): string {
     const href = a.getAttribute("href")!.trim();
     if (href && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) a.setAttribute("href", `https://${href}`);
   });
-  const clean = DOMPurify.sanitize(raw.body.innerHTML, { ADD_ATTR: ["target"], ADD_TAGS: ["iframe"], ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/|#)/i });
+  // Pasted text often carries its own fonts, colours and sizes; the site's styles should win.
+  const clean = DOMPurify.sanitize(raw.body.innerHTML, { ADD_ATTR: ["target"], ADD_TAGS: ["iframe"], FORBID_TAGS: ["font", "style"], FORBID_ATTR: ["style", "class", "face", "color", "size", "align", "width", "height", "bgcolor"], ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/|#)/i });
   const doc = new DOMParser().parseFromString(clean, "text/html");
   doc.querySelectorAll("a[href]").forEach((a) => {
     if (/^https?:/i.test(a.getAttribute("href")!)) {
       a.setAttribute("target", "_blank");
       a.setAttribute("rel", "noopener noreferrer");
     }
+  });
+  doc.querySelectorAll("img").forEach((image) => {
+    image.setAttribute("src", img(image.getAttribute("src") ?? "", 1400));
+    image.setAttribute("loading", "lazy");
+    image.setAttribute("decoding", "async");
+    if (!image.hasAttribute("alt")) image.setAttribute("alt", "");
   });
   doc.querySelectorAll("iframe").forEach((f) => {
     if (!/^https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\//.test(f.getAttribute("src") ?? "")) f.remove();

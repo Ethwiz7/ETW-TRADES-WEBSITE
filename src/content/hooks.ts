@@ -4,12 +4,20 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import { withDefaults } from "./defaults";
 import type { CollectionKey, CollectionMap, SettingsKey, SettingsMap } from "./types";
 
+export const settingsQuery = <K extends SettingsKey>(key: K) => ({
+  queryKey: ["settings", key],
+  queryFn: async () => withDefaults(key, isFirebaseConfigured ? await getSettings<SettingsMap[K]>(key) : null),
+  staleTime: 60_000,
+});
+
+export const collectionQuery = <K extends CollectionKey>(name: K) => ({
+  queryKey: ["collection", name],
+  queryFn: async () => (isFirebaseConfigured ? await listCollection<CollectionMap[K]>(name) : []),
+  staleTime: 60_000,
+});
+
 export function useSettings<K extends SettingsKey>(key: K) {
-  const query = useQuery({
-    queryKey: ["settings", key],
-    queryFn: async () => withDefaults(key, isFirebaseConfigured ? await getSettings<SettingsMap[K]>(key) : null),
-    staleTime: 60_000,
-  });
+  const query = useQuery(settingsQuery(key));
   return { ...query, data: query.data ?? withDefaults(key, null) };
 }
 
@@ -21,11 +29,7 @@ const sorters: { [K in CollectionKey]: (a: CollectionMap[K], b: CollectionMap[K]
 
 /** A collection, sorted. Public pages pass `publishedOnly` to hide drafts. */
 export function useCollection<K extends CollectionKey>(name: K, { publishedOnly = false } = {}) {
-  const query = useQuery({
-    queryKey: ["collection", name],
-    queryFn: async () => (isFirebaseConfigured ? await listCollection<CollectionMap[K]>(name) : []),
-    staleTime: 60_000,
-  });
+  const query = useQuery(collectionQuery(name));
   let items = [...(query.data ?? [])].sort(sorters[name] as (a: CollectionMap[K], b: CollectionMap[K]) => number);
   if (publishedOnly) items = items.filter((item) => (item as { status?: string }).status !== "draft");
   return { ...query, items };

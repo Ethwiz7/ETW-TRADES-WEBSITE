@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
 import { useSettings } from "@/content/hooks";
 import { externalHref } from "@/lib/format";
 import { SmartLink, SocialIcon, socialLabels } from "./ui";
@@ -42,12 +42,12 @@ export function Header() {
           <img src="/brand/logo-mark.png" alt="" width="38" height="38" className="h-[38px] w-[38px] rounded-full" />
           <span className="font-display text-[21px] font-semibold tracking-tight text-navy">{site.name}</span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           {site.nav.map((item) => {
             const active = isActive(item.href, location);
             return (
               <SmartLink key={item.href + item.label} href={item.href} aria-current={active ? "page" : undefined}
-                className={`relative rounded-md px-3 py-2 text-[15px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
+                className={`relative whitespace-nowrap rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
                 {item.label}
                 {active && <span className="absolute inset-x-3 -bottom-[17px] h-[3px] rounded-full bg-amber" />}
               </SmartLink>
@@ -55,7 +55,7 @@ export function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <SmartLink href="/#mentorship" className="btn-navy btn-sm hidden sm:inline-flex">Apply for mentorship</SmartLink>
+          <SmartLink href="/#mentorship" className="btn-navy btn-sm hidden sm:inline-flex lg:hidden xl:inline-flex">Apply for mentorship</SmartLink>
           <button className="btn-ghost lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -142,11 +142,35 @@ export function PageShell({ children }: { children: ReactNode }) {
   );
 }
 
+export type Crumb = { label: string; href?: string };
+
+/** "Home › Education › Lesson" trail, so every page has an obvious way back. */
+export function Breadcrumbs({ items, className = "" }: { items: Crumb[]; className?: string }) {
+  const trail: Crumb[] = [{ label: "Home", href: "/" }, ...items];
+  return (
+    <nav aria-label="Breadcrumb" className={className}>
+      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+        {trail.map((c, i) => (
+          <li key={i} className="flex min-w-0 items-center gap-1.5">
+            {i > 0 && <ChevronRight size={14} className="shrink-0 text-muted/60" aria-hidden="true" />}
+            {c.href && i < trail.length - 1 ? (
+              <Link href={c.href} className="font-medium text-navy hover:underline">{c.label}</Link>
+            ) : (
+              <span aria-current="page" className="truncate">{c.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 /** Page heading band shared by the inner pages. */
-export function PageHero({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+export function PageHero({ title, subtitle, crumbs, children }: { title: string; subtitle?: string; crumbs?: Crumb[]; children?: ReactNode }) {
   return (
     <section className="bg-mist">
-      <div className="shell py-14 md:py-20">
+      <div className="shell py-12 md:py-16">
+        {crumbs && <Breadcrumbs items={crumbs} className="mb-6" />}
         <h1 className="max-w-4xl font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold text-navy">{title}</h1>
         {subtitle && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{subtitle}</p>}
         {children}

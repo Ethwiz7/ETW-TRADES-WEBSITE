@@ -4,6 +4,7 @@ import { PageHero, PageShell, usePageMeta } from "@/components/layout";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { externalHref } from "@/lib/format";
+import { img } from "@/lib/image";
 import { JOURNAL_ID, type Broker, type PromoCard } from "@/content/types";
 import { Filters } from "./Education";
 
@@ -36,7 +37,7 @@ export default function Brokers() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} />
+      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Brokers, prop firms & Journal" }]} />
       <section className="shell py-12 md:py-16">
         {isLoading && <div className="grid gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}</div>}
         {!isLoading && !items.length && <EmptyState title="Partners are being added">Our broker and prop firm partners will be listed here shortly.</EmptyState>}
@@ -54,7 +55,7 @@ function BrokerRow({ broker }: { broker: Broker }) {
   return (
     <li className="panel grid items-center gap-5 p-5 md:grid-cols-[auto_1fr_auto] md:p-6">
       {broker.logo ? (
-        <img src={broker.logo} alt="" className="h-16 w-16 rounded-xl object-contain ring-1 ring-line" />
+        <img src={img(broker.logo, 128)} alt="" className="h-16 w-16 rounded-xl object-contain ring-1 ring-line" />
       ) : (
         <span className="grid h-16 w-16 place-items-center rounded-xl font-display text-xl font-semibold text-white" style={{ background: broker.color || "var(--color-navy)" }}>{initials}</span>
       )}
@@ -113,7 +114,7 @@ function PromoGallery() {
             {firms.map((f) => (
               <button key={f.id} role="tab" aria-selected={f.id === activeFirm.id} onClick={() => setFirmId(f.id)}
                 className={`-mb-px flex items-center gap-2 border-b-[3px] px-4 py-3 font-semibold ${f.id === activeFirm.id ? "border-amber text-navy" : "border-transparent text-muted hover:text-navy"}`}>
-                {f.logoUrl && <img src={f.logoUrl} alt="" className="h-6 w-6 rounded object-contain" />}{f.name}
+                {f.logoUrl && <img src={img(f.logoUrl, 64)} alt="" className="h-6 w-6 rounded object-contain" />}{f.name}
               </button>
             ))}
           </div>
@@ -135,7 +136,7 @@ function PromoGallery() {
           {visible.map((card) => (
             <figure key={card.id} className="group">
               <button onClick={() => setOpen(card)} className="block w-full overflow-hidden rounded-[var(--radius-media)] ring-1 ring-line" aria-label={`Preview ${card.title || "promotion"}`}>
-                <img src={card.imageUrl} alt={card.title} loading="lazy" className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <img src={img(card.imageUrl, 640)} alt={card.title} loading="lazy" decoding="async" className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </button>
               <figcaption className="mt-3 flex items-start justify-between gap-3">
                 <span>
@@ -163,7 +164,7 @@ function Lightbox({ card, link, onClose }: { card: PromoCard; link: string; onCl
   return (
     <div role="dialog" aria-modal="true" aria-label={card.title} className="fixed inset-0 z-50 grid place-items-center bg-navy-deep/85 p-4" onClick={onClose}>
       <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-        <img src={card.imageUrl} alt={card.title} className="max-h-[75dvh] w-full rounded-[var(--radius-media)] object-contain" />
+        <img src={img(card.imageUrl, 1400)} alt={card.title} className="max-h-[75dvh] w-full rounded-[var(--radius-media)] object-contain" />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-white">{card.title}</p>
           <div className="flex gap-2">

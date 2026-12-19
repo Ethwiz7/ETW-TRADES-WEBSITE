@@ -12,6 +12,7 @@ export const defaults: SettingsMap = {
     description: "Mentorship, free trading education and trading tools for traders building a process they can repeat.",
     contactEmail: "etwtrades@gmail.com",
     nav: [
+      { label: "Home", href: "/" },
       { label: "Education", href: "/education" },
       { label: "Blog", href: "/blog" },
       { label: "Brokers, prop firms & Journal", href: "/brokers" },
