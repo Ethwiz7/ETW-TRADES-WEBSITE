@@ -15,8 +15,8 @@ export function Mentorship() {
   return (
     <section id="mentorship" className="bg-mist">
       <div className="shell py-20 md:py-28">
-        <SectionHead title={data.section.title} subtitle={data.section.subtitle} />
-        <div className="mt-14 grid gap-5 lg:grid-cols-3">
+        <SectionHead center title={data.section.title} subtitle={data.section.subtitle} />
+        <div className="mt-14 flex flex-wrap justify-center gap-5 [&>article]:w-full [&>article]:max-w-[400px] lg:[&>article]:w-[calc(33.333%-0.85rem)]">
           {data.programs.map((p, i) => {
             const featured = i === 0 && data.programs.length > 1;
             return (

@@ -32,7 +32,9 @@ function BookItem({ book }: { book: Book }) {
     <article className="flex w-full flex-col">
       <div className="relative">
         {book.thumbnailUrl ? (
-          <img src={img(book.thumbnailUrl, 720)} alt={`Cover of ${book.title}`} loading="lazy" decoding="async" className="aspect-[3/4] w-full rounded-[var(--radius-media)] bg-mist object-contain shadow-[0_18px_40px_-24px_rgba(10,24,56,.35)]" />
+          <div className="grid aspect-[4/5] place-items-center rounded-[var(--radius-media)] bg-white p-6 ring-1 ring-line">
+            <img src={img(book.thumbnailUrl, 720)} alt={`Cover of ${book.title}`} loading="lazy" decoding="async" className="max-h-full max-w-full rounded-md object-contain shadow-[0_16px_32px_-16px_rgba(10,24,56,.45)]" />
+          </div>
         ) : (
           <TypeCover book={book} />
         )}
@@ -59,7 +61,7 @@ function BookItem({ book }: { book: Book }) {
 /** A typeset cover for books that don't have artwork yet. */
 function TypeCover({ book }: { book: Book }) {
   return (
-    <div className={`flex aspect-[3/4] flex-col justify-between rounded-[var(--radius-media)] p-7 shadow-[0_18px_40px_-24px_rgba(10,24,56,.35)] ${book.highlighted ? "bg-navy text-white" : "bg-paper text-navy ring-1 ring-line"}`}>
+    <div className={`flex aspect-[4/5] flex-col justify-between rounded-[var(--radius-media)] p-7 shadow-[0_18px_40px_-24px_rgba(10,24,56,.35)] ${book.highlighted ? "bg-navy text-white" : "bg-paper text-navy ring-1 ring-line"}`}>
       <img src={book.highlighted ? "/brand/logo-mark-white.png" : "/brand/logo-mark.png"} alt="" className={`h-11 w-11 ${book.highlighted ? "" : "rounded-full"}`} />
       <div>
         <p className="font-display text-[1.9rem] font-semibold leading-[1.05]">{book.title}</p>
