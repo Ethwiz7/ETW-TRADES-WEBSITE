@@ -4,7 +4,7 @@ import { PageHero, PageShell, usePageMeta } from "@/components/layout";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { externalHref } from "@/lib/format";
-import type { Broker, PromoCard } from "@/content/types";
+import { JOURNAL_ID, type Broker, type PromoCard } from "@/content/types";
 import { Filters } from "./Education";
 
 function CopyCode({ code }: { code: string }) {
@@ -56,7 +56,7 @@ function BrokerRow({ broker }: { broker: Broker }) {
       {broker.logo ? (
         <img src={broker.logo} alt="" className="h-16 w-16 rounded-xl object-contain ring-1 ring-line" />
       ) : (
-        <span className="grid h-16 w-16 place-items-center rounded-xl font-display text-xl font-bold text-white" style={{ background: broker.color || "var(--color-navy)" }}>{initials}</span>
+        <span className="grid h-16 w-16 place-items-center rounded-xl font-display text-xl font-semibold text-white" style={{ background: broker.color || "var(--color-navy)" }}>{initials}</span>
       )}
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -85,18 +85,22 @@ function isExpired(expiry: string) {
 
 function PromoGallery() {
   const { data } = useSettings("propFirmCards");
-  const firms = data.firms.filter((f) => data.cards.some((c) => c.firmId === f.id));
+  const live = (c: PromoCard) => !isExpired(c.expiry) && Boolean(c.imageUrl);
+  // ETW Journal comes first, and shows once it has a link or a card. Firms show once they have a card.
+  const firms = [...data.firms]
+    .sort((a, b) => Number(b.id === JOURNAL_ID) - Number(a.id === JOURNAL_ID))
+    .filter((f) => data.cards.some((c) => c.firmId === f.id && live(c)) || (f.id === JOURNAL_ID && Boolean(f.ctaUrl)));
   const [firmId, setFirmId] = useState("");
   const [category, setCategory] = useState("All");
   const [open, setOpen] = useState<PromoCard | null>(null);
 
   const activeFirm = firms.find((f) => f.id === firmId) ?? firms[0];
-  const firmCards = useMemo(() => data.cards.filter((c) => c.firmId === activeFirm?.id && !isExpired(c.expiry)), [data.cards, activeFirm]);
+  const firmCards = useMemo(() => data.cards.filter((c) => c.firmId === activeFirm?.id && !isExpired(c.expiry) && Boolean(c.imageUrl)), [data.cards, activeFirm]);
   const categories = [...new Set(firmCards.map((c) => c.category || "Other"))];
   const visible = category === "All" ? firmCards : firmCards.filter((c) => (c.category || "Other") === category);
 
   useEffect(() => setCategory("All"), [firmId]);
-  if (!data.section.enabled || !activeFirm || !firmCards.length) return null;
+  if (!data.section.enabled || !activeFirm) return null;
 
   return (
     <section id="promotions" className="border-t border-line bg-white">
@@ -122,7 +126,7 @@ function PromoGallery() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {activeFirm.promoCode && <CopyCode code={activeFirm.promoCode} />}
-            {activeFirm.ctaUrl && <a href={externalHref(activeFirm.ctaUrl)} target="_blank" rel="noopener noreferrer sponsored" className="btn-amber">{activeFirm.ctaLabel || `Visit ${activeFirm.name}`}</a>}
+            {activeFirm.ctaUrl && <a href={externalHref(activeFirm.ctaUrl)} target="_blank" rel={activeFirm.id === JOURNAL_ID ? "noopener noreferrer" : "noopener noreferrer sponsored"} className="btn-navy">{activeFirm.ctaLabel || `Visit ${activeFirm.name}`}</a>}
           </div>
         </div>
 

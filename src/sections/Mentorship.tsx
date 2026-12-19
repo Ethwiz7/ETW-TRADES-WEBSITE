@@ -12,29 +12,29 @@ export function Mentorship() {
   if (!data.programs.length) return null;
 
   return (
-    <section id="mentorship" className="bg-navy-deep text-white">
+    <section id="mentorship" className="bg-mist">
       <div className="shell py-20 md:py-28">
-        <SectionHead light title={data.section.title} subtitle={data.section.subtitle} />
+        <SectionHead title={data.section.title} subtitle={data.section.subtitle} />
         <div className="mt-14 grid gap-5 lg:grid-cols-3">
           {data.programs.map((p, i) => {
             const featured = i === 0 && data.programs.length > 1;
             return (
-              <article key={p.id} className={`flex flex-col rounded-[var(--radius-panel)] p-7 md:p-8 ${featured ? "bg-white text-ink" : "bg-white/[.06] ring-1 ring-white/12"}`}>
+              <article key={p.id} className={`flex flex-col rounded-[var(--radius-panel)] p-7 md:p-8 ${featured ? "bg-navy text-white" : "bg-white text-ink ring-1 ring-line"}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className={`text-2xl font-semibold ${featured ? "text-navy" : ""}`}>{p.name}</h3>
-                  {p.badge && <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${featured ? "bg-amber text-navy-deep" : "bg-white/12"}`}>{p.badge}</span>}
+                  <h3 className={`text-2xl font-semibold ${featured ? "" : "text-navy"}`}>{p.name}</h3>
+                  {p.badge && <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${featured ? "bg-amber text-navy-deep" : "bg-mist text-navy"}`}>{p.badge}</span>}
                 </div>
-                <p className="num mt-5 font-display text-[2.8rem] font-bold leading-none">{p.price}</p>
-                <p className={`mt-1.5 text-sm ${featured ? "text-muted" : "text-white/55"}`}>{p.period}</p>
-                <p className={`mt-5 ${featured ? "text-muted" : "text-white/75"}`}>{p.tagline}</p>
+                <p className="num mt-5 font-display text-[2.6rem] font-semibold leading-none">{p.price}</p>
+                <p className={`mt-1.5 text-sm ${featured ? "text-white/60" : "text-muted"}`}>{p.period}</p>
+                <p className={`mt-5 ${featured ? "text-white/80" : "text-muted"}`}>{p.tagline}</p>
                 <ul className="mt-6 grid flex-1 gap-3 border-t border-current/12 pt-6">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-3 text-[15px]">
-                      <Check size={18} className={`mt-0.5 shrink-0 ${featured ? "text-gain" : "text-amber"}`} />{f}
+                      <Check size={18} className={`mt-0.5 shrink-0 ${featured ? "text-amber" : "text-gain"}`} />{f}
                     </li>
                   ))}
                 </ul>
-                <button onClick={() => setApplying(p)} className={`mt-8 w-full ${featured ? "btn-navy" : "btn-amber"}`}>{p.buttonLabel || "Apply"}</button>
+                <button onClick={() => setApplying(p)} className={`mt-8 w-full ${featured ? "btn-amber" : "btn-navy"}`}>{p.buttonLabel || "Apply"}</button>
               </article>
             );
           })}

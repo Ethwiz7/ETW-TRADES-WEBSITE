@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import {
-  BookOpen, Bot, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Scale, Settings, Users, X,
+  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, NotebookPen, Settings, Users, X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { isFirebaseConfigured } from "@/lib/firebase";
@@ -20,6 +20,7 @@ const groups: { label: string; items: Item[] }[] = [
     items: [
       { path: "posts", label: "Blog posts", icon: Newspaper, tabs: [{ label: "Posts", screen: S.PostsScreen }, { label: "Page heading", screen: S.BlogPageScreen }] },
       { path: "lessons", label: "Education", icon: GraduationCap, tabs: [{ label: "Lessons", screen: S.LessonsScreen }, { label: "PDF library", screen: S.LibraryScreen }, { label: "Page heading", screen: S.EducationPageScreen }, { label: "Library heading", screen: S.LibraryHeadingScreen }] },
+      { path: "journal", label: "ETW Journal", icon: NotebookPen, tabs: [{ label: "Ad cards", screen: S.JournalCardsScreen }, { label: "Link & description", screen: S.JournalDetailsScreen }] },
       { path: "brokers", label: "Brokers & prop firms", icon: Handshake, tabs: [{ label: "Partners", screen: S.BrokersScreen }, { label: "Promotion cards", screen: S.CardsScreen }, { label: "Promotion firms", screen: S.FirmsScreen }, { label: "Page heading", screen: S.BrokersPageScreen }, { label: "Promotions heading", screen: S.PromotionsSectionScreen }] },
     ],
   },
@@ -27,10 +28,8 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Home page",
     items: [
       { path: "home", label: "Top & sections", icon: Home, tabs: [{ label: "Top & sections", screen: S.HeroScreen }] },
-      { path: "alpha-quant", label: "Alpha Quant EA", icon: Bot, tabs: [{ label: "Alpha Quant EA", screen: S.AlphaQuantScreen }] },
       { path: "mentorship", label: "Mentorship", icon: Users, tabs: [{ label: "Programs", screen: S.ProgramsScreen }, { label: "Heading & form", screen: S.MentorshipScreen }] },
       { path: "books", label: "Books", icon: BookOpen, tabs: [{ label: "Books", screen: S.BooksScreen }, { label: "Heading", screen: S.BooksHeadingScreen }] },
-      { path: "accountability", label: "Accountability", icon: Scale, tabs: [{ label: "Accountability", screen: S.AccountabilityScreen }] },
       { path: "community", label: "Telegram & newsletter", icon: MessageCircle, tabs: [{ label: "Telegram banner", screen: S.TelegramScreen }, { label: "Newsletter", screen: S.NewsletterScreen }] },
     ],
   },
@@ -246,8 +245,8 @@ function Overview() {
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/posts" className="btn-amber"><Newspaper size={18} />Write a post</Link>
         <Link href="/lessons" className="btn-navy"><GraduationCap size={18} />Add a lesson</Link>
+        <Link href="/journal" className="btn-line text-navy"><NotebookPen size={18} />Add a journal ad</Link>
         <Link href="/lessons/pdf-library" className="btn-line text-navy"><Library size={18} />Upload a PDF</Link>
-        <Link href="/alpha-quant" className="btn-line text-navy"><Bot size={18} />Update EA figures</Link>
       </div>
 
       <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-line bg-line md:grid-cols-4">

@@ -27,24 +27,27 @@ export function useCollectionSource<K extends CollectionKey>(name: K, { orderabl
 }
 
 /** An array inside a settings document (books, programs, firms, PDFs…). */
-export function useArraySource<T, K extends SettingsKey = SettingsKey>(key: K, path: string, idKey = "id"): ListSource<T & Obj> {
+export function useArraySource<T, K extends SettingsKey = SettingsKey>(key: K, path: string, { idKey = "id", filter }: { idKey?: string; filter?: (item: Obj) => boolean } = {}): ListSource<T & Obj> {
   const { data, isLoading } = useSettings(key);
   const m = useContentMutations();
-  const items = ((data as Obj)[path] as Obj[] | undefined) ?? [];
+  const all = ((data as Obj)[path] as Obj[] | undefined) ?? [];
+  const items = filter ? all.filter(filter) : all;
   const write = (next: Obj[]) => m.saveSettings(key, { ...data, [path]: next } as SettingsMap[K]);
   const source: ListSource<Obj> = {
     items,
     loading: isLoading,
     key: (item) => String(item[idKey]),
     save: async (item) => {
-      const exists = items.some((i) => i[idKey] === item[idKey]);
-      await write(exists ? items.map((i) => (i[idKey] === item[idKey] ? item : i)) : [...items, item]);
+      const exists = all.some((i) => i[idKey] === item[idKey]);
+      await write(exists ? all.map((i) => (i[idKey] === item[idKey] ? item : i)) : [...all, item]);
     },
-    remove: (item) => write(items.filter((i) => i[idKey] !== item[idKey])),
+    remove: (item) => write(all.filter((i) => i[idKey] !== item[idKey])),
+    // Swap the two items' places in the full array, so filtered views reorder correctly.
     move: async (from, to) => {
-      const next = [...items];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
+      const a = all.indexOf(items[from]);
+      const b = all.indexOf(items[to]);
+      const next = [...all];
+      [next[a], next[b]] = [next[b], next[a]];
       await write(next);
     },
   };

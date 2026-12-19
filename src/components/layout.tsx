@@ -40,7 +40,7 @@ export function Header() {
       <div className="shell flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${site.name} home`}>
           <img src="/brand/logo-mark.png" alt="" width="38" height="38" className="h-[38px] w-[38px] rounded-full" />
-          <span className="font-display text-[21px] font-bold tracking-tight text-navy">{site.name}</span>
+          <span className="font-display text-[21px] font-semibold tracking-tight text-navy">{site.name}</span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {site.nav.map((item) => {
@@ -55,7 +55,7 @@ export function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <SmartLink href="/#mentorship" className="btn-amber btn-sm hidden sm:inline-flex">Apply for mentorship</SmartLink>
+          <SmartLink href="/#mentorship" className="btn-navy btn-sm hidden sm:inline-flex">Apply for mentorship</SmartLink>
           <button className="btn-ghost lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -70,7 +70,7 @@ export function Header() {
                 {item.label}
               </SmartLink>
             ))}
-            <SmartLink href="/#mentorship" onClick={() => setOpen(false)} className="btn-amber mt-6">Apply for mentorship</SmartLink>
+            <SmartLink href="/#mentorship" onClick={() => setOpen(false)} className="btn-navy mt-6">Apply for mentorship</SmartLink>
           </nav>
         </div>
       )}
@@ -85,12 +85,12 @@ export function Footer() {
   const links = Object.entries(socials).filter(([, url]) => url && url.trim());
 
   return (
-    <footer className="bg-navy-deep text-white/75">
+    <footer className="bg-navy text-white/75">
       <div className="shell grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
             <img src="/brand/logo-mark.png" alt="" width="44" height="44" className="h-11 w-11 rounded-full ring-1 ring-white/15" />
-            <span className="font-display text-2xl font-bold text-white">{site.name}</span>
+            <span className="font-display text-2xl font-semibold text-white">{site.name}</span>
           </Link>
           <p className="mt-4 max-w-sm">{site.footerNote}</p>
           {links.length > 0 && (
@@ -98,7 +98,7 @@ export function Footer() {
               {links.map(([key, url]) => (
                 <li key={key}>
                   <a href={externalHref(url)} target="_blank" rel="noopener noreferrer" aria-label={socialLabels[key] ?? key}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white/8 text-white transition-colors hover:bg-amber hover:text-navy-deep">
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white/8 text-white transition-colors hover:bg-white hover:text-navy">
                     <SocialIcon name={key} className="h-[18px] w-[18px]" />
                   </a>
                 </li>
@@ -145,9 +145,9 @@ export function PageShell({ children }: { children: ReactNode }) {
 /** Page heading band shared by the inner pages. */
 export function PageHero({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
-    <section className="border-b border-line bg-white">
+    <section className="bg-mist">
       <div className="shell py-14 md:py-20">
-        <h1 className="max-w-4xl font-display text-[clamp(2.4rem,6vw,4.6rem)] font-semibold text-navy">{title}</h1>
+        <h1 className="max-w-4xl font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold text-navy">{title}</h1>
         {subtitle && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{subtitle}</p>}
         {children}
       </div>

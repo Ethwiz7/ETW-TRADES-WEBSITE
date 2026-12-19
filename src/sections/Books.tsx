@@ -41,7 +41,7 @@ function BookItem({ book }: { book: Book }) {
           {book.compareAtPrice && <s className="ml-2 text-muted">{book.compareAtPrice}</s>}
         </p>
         {canBuy ? (
-          <a href={href} target="_blank" rel="noopener noreferrer" className={book.highlighted ? "btn-amber" : "btn-navy"}>{book.buttonLabel || "Buy now"}</a>
+          <a href={href} target="_blank" rel="noopener noreferrer" className="btn-navy">{book.buttonLabel || "Buy now"}</a>
         ) : (
           <span className="text-sm font-medium text-muted">Coming soon</span>
         )}
@@ -56,7 +56,7 @@ function TypeCover({ book }: { book: Book }) {
     <div className={`flex aspect-[3/4] flex-col justify-between rounded-[var(--radius-media)] p-7 shadow-[0_18px_40px_-18px_rgba(10,24,56,.45)] ${book.highlighted ? "bg-navy text-white" : "bg-paper text-navy ring-1 ring-line"}`}>
       <img src={book.highlighted ? "/brand/logo-mark-white.png" : "/brand/logo-mark.png"} alt="" className={`h-11 w-11 ${book.highlighted ? "" : "rounded-full"}`} />
       <div>
-        <p className="font-display text-[2rem] font-bold leading-[1]">{book.title}</p>
+        <p className="font-display text-[1.9rem] font-semibold leading-[1.05]">{book.title}</p>
         <p className={`mt-4 text-sm ${book.highlighted ? "text-white/60" : "text-muted"}`}>{book.author}</p>
       </div>
     </div>

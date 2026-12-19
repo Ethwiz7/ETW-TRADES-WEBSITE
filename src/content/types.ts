@@ -65,7 +65,7 @@ export type SiteSettings = {
   riskWarning: string;
 };
 
-export type HomeSectionKey = "routes" | "alphaQuant" | "books" | "mentorship" | "accountability" | "telegram" | "newsletter";
+export type HomeSectionKey = "routes" | "books" | "mentorship" | "telegram" | "newsletter";
 
 export type HomepageSettings = {
   hero: string;
@@ -124,51 +124,15 @@ export type Book = {
 };
 export type BookStoreSettings = { section: SectionHeader; books: Book[] };
 
+/** ETW Journal sits alongside the prop firms in the promotions document under this id. */
+export const JOURNAL_ID = "etw-journal";
+
 export type Firm = { id: string; name: string; logoUrl: string; note: string; ctaLabel: string; ctaUrl: string; promoCode: string };
 export type PromoCard = { id: string; firmId: string; category: string; title: string; imageUrl: string; expiry: string; promoCode: string; linkUrl: string };
 export type PropFirmSettings = { section: SectionHeader & { enabled: boolean; disclaimer: string }; firms: Firm[]; cards: PromoCard[] };
 
 export type LibraryItem = { id: string; title: string; category: string; description: string; fileName: string; fileSize: number; fileUrl: string; thumbnailUrl: string };
 export type LibrarySettings = { section: SectionHeader; items: LibraryItem[] };
-
-export type AlphaQuantSettings = {
-  title: string;
-  intro: string;
-  platform: string;
-  symbol: string;
-  pains: TitleBody[];
-  howTitle: string;
-  features: TitleBody[];
-  record: { account: string; totalProfit: string; growth: string; maxDrawdown: string; balance: string; asOf: string; trackedSince: string; trackerUrl: string; note: string };
-  riskPerTrade: number;
-  minCapital: number;
-  finePrintTitle: string;
-  finePrintSubtitle: string;
-  finePrint: (TitleBody & { tag: string })[];
-  ctaTitle: string;
-  requestUrl: string;
-  buttonLabel: string;
-  files: { name: string; meta: string }[];
-  disclaimer: string;
-};
-
-export type AccountabilitySettings = {
-  partner: string;
-  logo: string;
-  title: string;
-  tagline: string;
-  body: string;
-  includes: string[];
-  stepsTitle: string;
-  stepsSubtitle: string;
-  steps: TitleBody[];
-  excludesTitle: string;
-  excludes: string[];
-  ctaNote: string;
-  buttonLabel: string;
-  whatsappUrl: string;
-  footnote: string;
-};
 
 export type TelegramSettings = { title: string; subtitle: string; url: string; handle: string; buttonLabel: string };
 export type NewsletterSettings = { title: string; subtitle: string; note: string; successMessage: string };
@@ -184,8 +148,6 @@ export type SettingsMap = {
   bookStore: BookStoreSettings;
   propFirmCards: PropFirmSettings;
   eduLibrary: LibrarySettings;
-  alphaQuant: AlphaQuantSettings;
-  accountability: AccountabilitySettings;
   telegram: TelegramSettings;
   newsletter: NewsletterSettings;
   educationPage: PageCopy;

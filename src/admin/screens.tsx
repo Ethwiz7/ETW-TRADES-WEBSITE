@@ -1,4 +1,9 @@
-import { useSettings } from "@/content/hooks";
+import { useEffect, useMemo, useState } from "react";
+import { ExternalLink } from "lucide-react";
+import { toast } from "sonner";
+import { useContentMutations, useSettings } from "@/content/hooks";
+import { JOURNAL_ID } from "@/content/types";
+import { FieldList } from "./Fields";
 import type { Book, Broker, Firm, LibraryItem, Lesson, Post, Program, PromoCard } from "@/content/types";
 import { formatDate, readingMinutes, slugify } from "@/lib/format";
 import { formatBytes } from "@/lib/upload";
@@ -162,51 +167,112 @@ export function LibraryScreen() {
   return <ListManager config={config} source={source} />;
 }
 
+const notJournal = (item: Obj) => item.id !== JOURNAL_ID && item.firmId !== JOURNAL_ID;
+const onlyJournal = (item: Obj) => item.firmId === JOURNAL_ID;
+const firmFields = (isJournal: boolean): Field[] => [
+  ...(isJournal ? [] : [{ type: "text", key: "name", label: "Firm name", required: true } as Field]),
+  { type: "textarea", key: "note", label: "Description", hint: isJournal ? "Shown above the ETW Journal ad cards on the Brokers page." : undefined },
+  { type: "url", key: "ctaUrl", label: isJournal ? "Journal link" : "Partner link", hint: isJournal ? "Where the button and the ad cards send people, e.g. your sign-up page." : undefined },
+  { type: "text", key: "ctaLabel", label: "Button text", placeholder: isJournal ? "Try ETW Journal" : "Visit FundedNext" },
+  { type: "text", key: "promoCode", label: "Default discount code", hint: "Optional. Cards can also have their own code." },
+  { type: "image", key: "logoUrl", label: "Logo", folder: "prop-firms", aspect: "square" },
+];
+
 export function FirmsScreen() {
-  const source = useArraySource<Firm>("propFirmCards", "firms");
+  const source = useArraySource<Firm>("propFirmCards", "firms", { filter: notJournal });
   const config = cfg<Firm>({
     title: "Promotion firms",
     singular: "firm",
-    description: "Prop firms that have promotion cards on the Brokers page.",
+    description: "Prop firms that have promotion cards on the Brokers page. ETW Journal has its own section in the menu.",
     newItem: () => ({ id: "", name: "", logoUrl: "", note: "", ctaLabel: "", ctaUrl: "", promoCode: "" }),
     row: (f) => ({ title: f.name, meta: f.promoCode ? `Code ${f.promoCode}` : "", image: f.logoUrl }),
     prepare: (f) => ({ ...f, id: f.id || slugify(f.name) || uid("firm_") }),
     viewUrl: () => "/brokers#promotions",
+    fields: firmFields(false),
+  });
+  return <ListManager config={config} source={source} />;
+}
+
+function CardsList({ journal }: { journal: boolean }) {
+  const { data } = useSettings("propFirmCards");
+  const source = useArraySource<PromoCard>("propFirmCards", "cards", { filter: journal ? onlyJournal : notJournal });
+  const firms = data.firms.filter((f) => f.id !== JOURNAL_ID);
+  const firmName = (id: string) => firms.find((f) => f.id === id)?.name ?? "No firm";
+  const categories = [...new Set(data.cards.filter((c) => (c.firmId === JOURNAL_ID) === journal).map((c) => c.category).filter(Boolean))];
+  const config = cfg<PromoCard>({
+    title: journal ? "ETW Journal ad cards" : "Promotion cards",
+    singular: "card",
+    description: journal
+      ? "Ad images for ETW Journal on the Brokers page. Visitors can preview, download and click through. Expired cards hide themselves."
+      : "Marketing images visitors can preview, download and claim. Expired cards hide themselves.",
+    emptyText: journal || firms.length ? undefined : "Add a firm under Promotion firms first, then add its cards here.",
+    newItem: () => ({ id: uid("card_"), firmId: journal ? JOURNAL_ID : firms[0]?.id ?? "", category: "", title: "", imageUrl: "", expiry: "", promoCode: "", linkUrl: "" }),
+    row: (c) => ({ title: c.title || "Untitled card", subtitle: journal ? c.category : firmName(c.firmId), meta: journal ? "" : c.category, image: c.imageUrl, status: c.expiry && new Date(c.expiry).getTime() < Date.now() - 86_400_000 ? "expired" : undefined }),
+    viewUrl: () => "/brokers#promotions",
     fields: [
-      { type: "text", key: "name", label: "Firm name", required: true },
-      { type: "textarea", key: "note", label: "Description" },
-      { type: "text", key: "promoCode", label: "Default discount code" },
-      { type: "url", key: "ctaUrl", label: "Partner link" },
-      { type: "text", key: "ctaLabel", label: "Button text", placeholder: "Visit FundedNext" },
-      { type: "image", key: "logoUrl", label: "Logo", folder: "prop-firms", aspect: "square" },
+      { type: "image", key: "imageUrl", label: "Card image", folder: journal ? "etw-journal" : "prop-firm-cards", aspect: "square" },
+      { type: "text", key: "title", label: "Title", required: true },
+      ...(journal ? [] : [{ type: "select", key: "firmId", label: "Firm", options: firms.map((f) => ({ value: f.id, label: f.name })) } as Field]),
+      { type: "select", key: "category", label: "Category", options: categories, allowCustom: true, hint: "Optional. Visitors can filter cards by category." },
+      { type: "url", key: "linkUrl", label: "Link", hint: journal ? "Leave empty to use the journal link." : "Leave empty to use the firm's partner link." },
+      { type: "text", key: "promoCode", label: "Code", hint: "Leave empty to use the default code." },
+      { type: "date", key: "expiry", label: "Ends on", hint: "Optional. The card disappears from the site the day after." },
     ],
   });
   return <ListManager config={config} source={source} />;
 }
 
-export function CardsScreen() {
-  const { data } = useSettings("propFirmCards");
-  const source = useArraySource<PromoCard>("propFirmCards", "cards");
-  const firmName = (id: string) => data.firms.find((f) => f.id === id)?.name ?? "No firm";
-  const config = cfg<PromoCard>({
-    title: "Promotion cards",
-    singular: "card",
-    description: "Marketing images visitors can preview, download and claim. Expired cards hide themselves.",
-    emptyText: data.firms.length ? undefined : "Add a firm under Promotion firms first, then add its cards here.",
-    newItem: () => ({ id: uid("card_"), firmId: data.firms[0]?.id ?? "", category: "", title: "", imageUrl: "", expiry: "", promoCode: "", linkUrl: "" }),
-    row: (c) => ({ title: c.title || "Untitled card", subtitle: firmName(c.firmId), meta: c.category, image: c.imageUrl, status: c.expiry && new Date(c.expiry).getTime() < Date.now() - 86_400_000 ? "expired" : undefined }),
-    viewUrl: () => "/brokers#promotions",
-    fields: [
-      { type: "image", key: "imageUrl", label: "Card image", folder: "prop-firm-cards", aspect: "square" },
-      { type: "text", key: "title", label: "Title", required: true },
-      { type: "select", key: "firmId", label: "Firm", options: data.firms.map((f) => ({ value: f.id, label: f.name })) },
-      { type: "select", key: "category", label: "Category", options: [...new Set(data.cards.map((c) => c.category).filter(Boolean))], allowCustom: true },
-      { type: "text", key: "promoCode", label: "Code", hint: "Leave empty to use the firm's default code." },
-      { type: "url", key: "linkUrl", label: "Link", hint: "Leave empty to use the firm's partner link." },
-      { type: "date", key: "expiry", label: "Ends on", hint: "The card disappears from the site the day after." },
-    ],
-  });
-  return <ListManager config={config} source={source} />;
+export const CardsScreen = () => <CardsList journal={false} />;
+export const JournalCardsScreen = () => <CardsList journal />;
+
+/** The ETW Journal entry: one record, edited as a form. */
+export function JournalDetailsScreen() {
+  const { data, isLoading } = useSettings("propFirmCards");
+  const { saveSettings } = useContentMutations();
+  const stored = data.firms.find((f) => f.id === JOURNAL_ID);
+  const blank = useMemo<Firm>(() => ({ id: JOURNAL_ID, name: "ETW Journal", logoUrl: "/brand/logo-mark.png", note: "", ctaLabel: "Try ETW Journal", ctaUrl: "", promoCode: "" }), []);
+  const [value, setValue] = useState<Firm>(stored ?? blank);
+  const [busy, setBusy] = useState(false);
+  const [synced, setSynced] = useState(false);
+  useEffect(() => {
+    if (!isLoading && !synced) {
+      setValue(stored ?? blank);
+      setSynced(true);
+    }
+  }, [isLoading, synced, stored, blank]);
+  const dirty = JSON.stringify(value) !== JSON.stringify(stored ?? blank);
+
+  async function save() {
+    setBusy(true);
+    try {
+      const firms = stored ? data.firms.map((f) => (f.id === JOURNAL_ID ? value : f)) : [value, ...data.firms];
+      await saveSettings("propFirmCards", { ...data, firms });
+      toast.success("Saved. The site is updated.");
+    } catch (error) {
+      toast.error(`Couldn't save: ${(error as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="max-w-3xl">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-[2.4rem] font-semibold text-navy">ETW Journal link & description</h1>
+          <p className="mt-1 text-muted">Shown with the ETW Journal tab in Current offers on the Brokers page. It appears once you add a link or an ad card.</p>
+        </div>
+        <a href="/brokers#promotions" target="_blank" rel="noopener noreferrer" className="btn-line btn-sm shrink-0 text-navy">View on site<ExternalLink size={15} /></a>
+      </div>
+      <div className="mt-8">
+        {isLoading ? <p className="text-muted">Loading…</p> : <FieldList fields={firmFields(true)} value={value as unknown as Obj} onChange={(v) => setValue(v as unknown as Firm)} />}
+      </div>
+      <div className="mt-8 flex gap-3">
+        <button className="btn-navy" onClick={save} disabled={busy || !dirty}>{busy ? "Saving…" : "Save changes"}</button>
+        {dirty && <button className="btn-ghost" onClick={() => setValue(stored ?? blank)} disabled={busy}>Discard</button>}
+      </div>
+    </div>
+  );
 }
 
 /* ---------- Settings screens ---------- */
@@ -215,7 +281,7 @@ const titleBody = (titleLabel = "Title"): Field[] => [
   { type: "textarea", key: "body", label: "Text" },
 ];
 
-const sectionNames: Record<string, string> = { routes: "Where to start", alphaQuant: "Alpha Quant EA", books: "Books", mentorship: "Mentorship", accountability: "Accountability Chamber", telegram: "Telegram banner", newsletter: "Newsletter sign-up" };
+const sectionNames: Record<string, string> = { routes: "Where to start", books: "Books", mentorship: "Mentorship", telegram: "Telegram banner", newsletter: "Newsletter sign-up" };
 
 export function HeroScreen() {
   return (
@@ -244,50 +310,6 @@ export function HeroScreen() {
   );
 }
 
-export function AlphaQuantScreen() {
-  return (
-    <SettingsForm settingsKey="alphaQuant" title="Alpha Quant EA" viewUrl="/#alpha-quant" description="Update the track record figures whenever you refresh them from the tracker."
-      fields={[
-        { type: "group", label: "Track record", hint: "Copy these from the live tracker.", fields: [
-          { type: "text", key: "record.totalProfit", label: "Total profit" },
-          { type: "text", key: "record.growth", label: "Growth" },
-          { type: "text", key: "record.maxDrawdown", label: "Max drawdown" },
-          { type: "text", key: "record.balance", label: "Balance" },
-          { type: "date", key: "record.asOf", label: "Figures as of" },
-          { type: "date", key: "record.trackedSince", label: "Tracked since" },
-          { type: "text", key: "record.account", label: "Account details" },
-          { type: "url", key: "record.trackerUrl", label: "Live tracker link" },
-          { type: "textarea", key: "record.note", label: "Note under the figures" },
-        ] },
-        { type: "group", label: "Introduction", fields: [
-          { type: "text", key: "title", label: "Heading" },
-          { type: "textarea", key: "intro", label: "Intro" },
-          { type: "text", key: "platform", label: "Platform" },
-          { type: "text", key: "symbol", label: "Symbol" },
-          { type: "repeater", key: "pains", label: "Who it's for", itemLabel: "Point", titleKey: "title", newItem: () => ({ title: "", body: "" }), fields: titleBody() },
-        ] },
-        { type: "group", label: "How it trades", fields: [
-          { type: "text", key: "howTitle", label: "Heading" },
-          { type: "repeater", key: "features", label: "Features", itemLabel: "Feature", titleKey: "title", newItem: () => ({ title: "", body: "" }), fields: titleBody() },
-        ] },
-        { type: "group", label: "Risk", fields: [
-          { type: "number", key: "riskPerTrade", label: "Risk per trade", suffix: "%", min: 0, max: 100 },
-          { type: "number", key: "minCapital", label: "Minimum capital", suffix: "USD", min: 0 },
-          { type: "text", key: "finePrintTitle", label: "Fine print heading" },
-          { type: "text", key: "finePrintSubtitle", label: "Fine print intro" },
-          { type: "repeater", key: "finePrint", label: "Fine print", itemLabel: "Item", titleKey: "title", newItem: () => ({ tag: "", title: "", body: "" }), fields: [{ type: "text", key: "tag", label: "Label" }, ...titleBody()] },
-        ] },
-        { type: "group", label: "Request", fields: [
-          { type: "text", key: "ctaTitle", label: "Heading" },
-          { type: "text", key: "buttonLabel", label: "Button text" },
-          { type: "text", key: "requestUrl", label: "Button link", hint: "A mailto: address, WhatsApp link or form." },
-          { type: "repeater", key: "files", label: "What they receive", itemLabel: "File", titleKey: "name", newItem: () => ({ name: "", meta: "" }), fields: [{ type: "text", key: "name", label: "Name" }, { type: "text", key: "meta", label: "Type" }] },
-          { type: "textarea", key: "disclaimer", label: "Disclaimer" },
-        ] },
-      ]} />
-  );
-}
-
 export function MentorshipScreen() {
   return (
     <SettingsForm settingsKey="mentorship" title="Mentorship section" viewUrl="/#mentorship" description="Heading and application form. Edit the plans under Mentorship programs."
@@ -308,29 +330,6 @@ export function MentorshipScreen() {
             ] },
           { type: "url", key: "form.webhookUrl", label: "Also send applications to", hint: "Optional. A Zapier, Make or Google Apps Script web address. Applications are always saved to Inbox › Applications." },
         ] },
-      ]} />
-  );
-}
-
-export function AccountabilityScreen() {
-  return (
-    <SettingsForm settingsKey="accountability" title="Accountability Chamber" viewUrl="/#accountability"
-      fields={[
-        { type: "text", key: "title", label: "Heading" },
-        { type: "text", key: "tagline", label: "Tagline" },
-        { type: "textarea", key: "body", label: "Description" },
-        { type: "text", key: "partner", label: "Partner line" },
-        { type: "image", key: "logo", label: "Partner logo", aspect: "square" },
-        { type: "list", key: "includes", label: "What's included" },
-        { type: "text", key: "stepsTitle", label: "Steps heading" },
-        { type: "text", key: "stepsSubtitle", label: "Steps intro" },
-        { type: "repeater", key: "steps", label: "Steps", itemLabel: "Step", titleKey: "title", newItem: () => ({ title: "", body: "" }), fields: titleBody() },
-        { type: "text", key: "excludesTitle", label: "“Won't do” heading" },
-        { type: "list", key: "excludes", label: "What it won't do" },
-        { type: "textarea", key: "ctaNote", label: "Text by the button" },
-        { type: "text", key: "buttonLabel", label: "Button text" },
-        { type: "url", key: "whatsappUrl", label: "WhatsApp link" },
-        { type: "text", key: "footnote", label: "Small print" },
       ]} />
   );
 }

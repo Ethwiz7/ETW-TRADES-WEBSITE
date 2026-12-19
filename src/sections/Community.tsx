@@ -9,7 +9,7 @@ export function Telegram() {
   if (!t.url) return null;
   return (
     <section id="telegram" className="bg-white">
-      <div className="shell py-14">
+      <div className="shell pt-16 pb-6">
         <div className="grid items-center gap-6 rounded-[var(--radius-panel)] border border-line p-7 md:grid-cols-[auto_1fr_auto] md:p-9">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-[#229ed9] text-white"><SocialIcon name="telegram" className="h-8 w-8 -translate-x-0.5" /></span>
           <div>
@@ -54,23 +54,25 @@ export function Newsletter() {
   }
 
   return (
-    <section id="newsletter" className="bg-amber">
-      <div className="shell grid items-center gap-8 py-16 md:grid-cols-2 md:py-20">
+    <section id="newsletter" className="bg-white">
+      <div className="shell pt-6 pb-16 md:pb-20">
+      <div className="grid items-center gap-8 rounded-[var(--radius-panel)] bg-mist p-8 md:grid-cols-2 md:p-12">
         <div>
-          <h2 className="font-display text-[clamp(2rem,4vw,3rem)] font-semibold text-navy-deep">{n.title}</h2>
-          <p className="mt-3 max-w-md text-navy-deep/75">{n.subtitle}</p>
+          <h2 className="font-display text-[clamp(1.8rem,3.2vw,2.5rem)] font-semibold text-navy">{n.title}</h2>
+          <p className="mt-3 max-w-md text-muted">{n.subtitle}</p>
         </div>
         <form onSubmit={submit} noValidate>
           <label htmlFor="newsletter-email" className="sr-only">Email address</label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input id="newsletter-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="field flex-1 border-navy-deep/20 py-3.5 text-base" aria-describedby="newsletter-status" />
+              className="field flex-1 py-3.5 text-base" aria-describedby="newsletter-status" />
             <button disabled={busy} className="btn-navy py-3.5 text-base">{busy ? "Subscribing…" : "Subscribe"}</button>
           </div>
-          <p id="newsletter-status" role="status" className={`mt-3 text-sm ${status.tone === "error" ? "font-semibold text-loss" : "text-navy-deep/70"}`}>
+          <p id="newsletter-status" role="status" className={`mt-3 text-sm ${status.tone === "error" ? "font-semibold text-loss" : "text-muted"}`}>
             {status.text || n.note}
           </p>
         </form>
+      </div>
       </div>
     </section>
   );
