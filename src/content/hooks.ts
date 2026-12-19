@@ -4,9 +4,11 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import { withDefaults } from "./defaults";
 import type { CollectionKey, CollectionMap, SettingsKey, SettingsMap } from "./types";
 
+/* The cache holds only what's saved in Firestore (or null). Starter content is
+   merged in when it's read, so a site update never shows stale defaults. */
 export const settingsQuery = <K extends SettingsKey>(key: K) => ({
   queryKey: ["settings", key],
-  queryFn: async () => withDefaults(key, isFirebaseConfigured ? await getSettings<SettingsMap[K]>(key) : null),
+  queryFn: async () => (isFirebaseConfigured ? await getSettings<SettingsMap[K]>(key) : null) as Partial<SettingsMap[K]> | null,
   staleTime: 60_000,
 });
 
@@ -17,7 +19,7 @@ export const collectionQuery = <K extends CollectionKey>(name: K) => ({
 });
 
 export function useSettings<K extends SettingsKey>(key: K) {
-  const query = useQuery(settingsQuery(key));
+  const query = useQuery({ ...settingsQuery(key), select: (stored: Partial<SettingsMap[K]> | null) => withDefaults(key, stored) });
   // `ready` is false only on a first visit before Firestore answers. Sections
   // wait for it, so visitors never see starter text flash before your own.
   return { ...query, data: query.data ?? withDefaults(key, null), ready: query.data !== undefined || query.isError };
@@ -42,7 +44,7 @@ export function useContentMutations() {
   return {
     async saveSettings<K extends SettingsKey>(key: K, value: SettingsMap[K]) {
       await putSettings(key, value);
-      client.setQueryData(["settings", key], value);
+      client.setQueryData(["settings", key], value as Partial<SettingsMap[K]>);
     },
     async saveItem<K extends CollectionKey>(name: K, item: CollectionMap[K]) {
       await putItem(name, item as CollectionMap[K] & Record<string, unknown>);

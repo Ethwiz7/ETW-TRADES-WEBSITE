@@ -29,7 +29,7 @@ const persister = createSyncStoragePersister({ storage: safeStorage(), key: "etw
 const persistOptions = {
   persister,
   maxAge: 7 * 86_400_000,
-  buster: "2",
+  buster: "3",
   dehydrateOptions: { shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && (q.queryKey[0] === "settings" || q.queryKey[0] === "collection") },
 };
 
