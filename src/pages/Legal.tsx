@@ -5,13 +5,13 @@ import { safeHtml } from "@/lib/format";
 import NotFound from "./NotFound";
 
 export default function LegalCenter() {
-  const { data: legal } = useSettings("legal");
+  const { data: legal, ready } = useSettings("legal");
   const { data: site } = useSettings("site");
   usePageMeta(legal.title, legal.subtitle);
 
   return (
     <PageShell>
-      <PageHero title={legal.title} subtitle={legal.subtitle} crumbs={[{ label: legal.title }]} />
+      <PageHero ready={ready} title={legal.title} subtitle={legal.subtitle} crumbs={[{ label: legal.title }]} />
       <section className="shell grid gap-14 py-14 lg:grid-cols-[1fr_1fr]">
         <div>
           <h2 className="font-display text-3xl font-semibold text-navy">Policies</h2>

@@ -31,13 +31,13 @@ function CopyCode({ code }: { code: string }) {
 }
 
 export default function Brokers() {
-  const { data: page } = useSettings("brokersPage");
+  const { data: page, ready } = useSettings("brokersPage");
   const { items, isLoading } = useCollection("brokers");
   usePageMeta(page.title, page.subtitle);
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Brokers, prop firms & Journal" }]} />
+      <PageHero ready={ready} title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Brokers, prop firms & Journal" }]} />
       <section className="shell py-12 md:py-16">
         {isLoading && <div className="grid gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}</div>}
         {!isLoading && !items.length && <EmptyState title="Partners are being added">Our broker and prop firm partners will be listed here shortly.</EmptyState>}
@@ -85,7 +85,7 @@ function isExpired(expiry: string) {
 }
 
 function PromoGallery() {
-  const { data } = useSettings("propFirmCards");
+  const { data, ready: offersReady } = useSettings("propFirmCards");
   const live = (c: PromoCard) => !isExpired(c.expiry) && Boolean(c.imageUrl);
   // ETW Journal comes first, and shows once it has a link or a card. Firms show once they have a card.
   const firms = [...data.firms]
@@ -101,7 +101,7 @@ function PromoGallery() {
   const visible = category === "All" ? firmCards : firmCards.filter((c) => (c.category || "Other") === category);
 
   useEffect(() => setCategory("All"), [firmId]);
-  if (!data.section.enabled || !activeFirm) return null;
+  if (!offersReady || !data.section.enabled || !activeFirm) return null;
 
   return (
     <section id="promotions" className="border-t border-line bg-white">

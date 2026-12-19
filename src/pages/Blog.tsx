@@ -15,7 +15,7 @@ const postDate = (p: Post) => formatDate(p.publishedAt || p.date);
 const postMinutes = (p: Post) => p.minutes || (p.content ? readingMinutes(p.content) : 0);
 
 export default function Blog() {
-  const { data: page } = useSettings("blogPage");
+  const { data: page, ready } = useSettings("blogPage");
   const { items, isLoading } = useCollection("posts", { publishedOnly: true });
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
@@ -33,7 +33,7 @@ export default function Blog() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Blog" }]} />
+      <PageHero ready={ready} title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Blog" }]} />
       <section className="shell py-12 md:py-16">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <Filters label="Filter posts by category" options={categories} value={category} onChange={setCategory} />
@@ -99,7 +99,7 @@ export function PostPage() {
             <h1 className="mt-3 font-display text-[clamp(2rem,4.4vw,3.2rem)] font-semibold text-navy">{post.title}</h1>
             <p className="mt-5 text-xl text-muted">{post.excerpt}</p>
           </header>
-          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-4xl rounded-[var(--radius-panel)] bg-mist" />}
+          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-3xl rounded-[var(--radius-panel)] bg-mist" />}
           <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
         </div>
       </article>

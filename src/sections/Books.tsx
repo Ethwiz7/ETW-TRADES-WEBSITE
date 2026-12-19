@@ -1,11 +1,12 @@
 import { useSettings } from "@/content/hooks";
-import { SectionHead } from "@/components/ui";
+import { SectionHead, SectionPlaceholder } from "@/components/ui";
 import { img } from "@/lib/image";
 import { externalHref } from "@/lib/format";
 import type { Book } from "@/content/types";
 
 export function Books() {
-  const { data } = useSettings("bookStore");
+  const { data, ready } = useSettings("bookStore");
+  if (!ready) return <SectionPlaceholder />;
   if (!data.books.length) return null;
 
   return (

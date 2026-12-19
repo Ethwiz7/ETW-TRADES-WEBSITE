@@ -19,7 +19,7 @@ function isActive(href: string, location: string) {
 }
 
 export function Header() {
-  const { data: site } = useSettings("site");
+  const { data: site, ready } = useSettings("site");
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -43,7 +43,7 @@ export function Header() {
           <span className="font-display text-[21px] font-semibold tracking-tight text-navy">{site.name}</span>
         </Link>
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
-          {site.nav.map((item) => {
+          {ready && site.nav.map((item) => {
             const active = isActive(item.href, location);
             return (
               <SmartLink key={item.href + item.label} href={item.href} aria-current={active ? "page" : undefined}
@@ -80,9 +80,9 @@ export function Header() {
 
 export function Footer() {
   const { data: site } = useSettings("site");
-  const { data: socials } = useSettings("socials");
+  const { data: socials, ready: socialsReady } = useSettings("socials");
   const { data: legal } = useSettings("legal");
-  const links = Object.entries(socials).filter(([, url]) => url && url.trim());
+  const links = socialsReady ? Object.entries(socials).filter(([, url]) => url && url.trim()) : [];
 
   return (
     <footer className="bg-navy text-white/75">
@@ -166,13 +166,19 @@ export function Breadcrumbs({ items, className = "" }: { items: Crumb[]; classNa
 }
 
 /** Page heading band shared by the inner pages. */
-export function PageHero({ title, subtitle, crumbs, children }: { title: string; subtitle?: string; crumbs?: Crumb[]; children?: ReactNode }) {
+export function PageHero({ title, subtitle, crumbs, ready = true, children }: { title: string; subtitle?: string; crumbs?: Crumb[]; ready?: boolean; children?: ReactNode }) {
   return (
     <section className="bg-mist">
       <div className="shell py-12 md:py-16">
         {crumbs && <Breadcrumbs items={crumbs} className="mb-6" />}
-        <h1 className="max-w-4xl font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold text-navy">{title}</h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{subtitle}</p>}
+        {ready ? (
+          <>
+            <h1 className="max-w-4xl font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold text-navy">{title}</h1>
+            {subtitle && <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">{subtitle}</p>}
+          </>
+        ) : (
+          <div aria-busy="true"><div className="h-12 w-1/2 animate-pulse rounded-xl bg-white/70" /><div className="mt-5 h-5 w-2/3 max-w-xl animate-pulse rounded bg-white/60" /></div>
+        )}
         {children}
       </div>
     </section>

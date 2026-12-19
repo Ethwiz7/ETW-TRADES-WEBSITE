@@ -74,7 +74,8 @@ export type HomepageSettings = {
   primaryCta: Link;
   secondaryCta: Link;
   routesTitle: string;
-  routes: (TitleBody & { href: string })[];
+  routesSubtitle?: string;
+  routes: (TitleBody & { href: string; icon?: string; linkLabel?: string })[];
   sections: { key: HomeSectionKey; enabled: boolean }[];
 };
 

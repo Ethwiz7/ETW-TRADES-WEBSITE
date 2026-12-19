@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, X } from "lucide-react";
 import { useSettings } from "@/content/hooks";
-import { SectionHead } from "@/components/ui";
+import { SectionHead, SectionPlaceholder } from "@/components/ui";
 import { addItem } from "@/lib/db";
 import { externalHref } from "@/lib/format";
 import type { FormQuestion, Program } from "@/content/types";
 
 export function Mentorship() {
-  const { data } = useSettings("mentorship");
+  const { data, ready } = useSettings("mentorship");
   const [applying, setApplying] = useState<Program | null>(null);
+  if (!ready) return <SectionPlaceholder tone="bg-mist" height="h-[640px]" />;
   if (!data.programs.length) return null;
 
   return (

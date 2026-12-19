@@ -92,6 +92,18 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
+/** Holds a section's space while its content loads. */
+export function SectionPlaceholder({ tone = "bg-white", height = "h-[420px]" }: { tone?: string; height?: string }) {
+  return (
+    <section className={tone} aria-busy="true">
+      <div className={`shell ${height} py-20`}>
+        <div className="h-9 w-2/5 animate-pulse rounded-lg bg-line/60" />
+        <div className="mt-5 h-4 w-3/5 animate-pulse rounded bg-line/50" />
+      </div>
+    </section>
+  );
+}
+
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-[var(--radius-media)] bg-line/60 ${className}`} />;
 }

@@ -298,8 +298,18 @@ export function HeroScreen() {
         ] },
         { type: "group", label: "Where to start", fields: [
           { type: "text", key: "routesTitle", label: "Heading" },
-          { type: "repeater", key: "routes", label: "Links", itemLabel: "Link", titleKey: "title", newItem: () => ({ title: "", body: "", href: "" }),
-            fields: [...titleBody(), { type: "text", key: "href", label: "Link" }] },
+          { type: "text", key: "routesSubtitle", label: "Intro" },
+          { type: "repeater", key: "routes", label: "Cards", itemLabel: "Card", titleKey: "title", newItem: () => ({ title: "", body: "", href: "", icon: "education", linkLabel: "Learn more" }),
+            fields: [
+              ...titleBody(),
+              { type: "text", key: "href", label: "Link", hint: "A page like /education, a section like /#mentorship, or a full web address." },
+              { type: "text", key: "linkLabel", label: "Link text", placeholder: "Learn more" },
+              { type: "select", key: "icon", label: "Icon", options: [
+                { value: "education", label: "Graduation cap (education)" }, { value: "mentorship", label: "People (mentorship)" },
+                { value: "partners", label: "Handshake (partners)" }, { value: "journal", label: "Notebook (journal)" },
+                { value: "books", label: "Book (books)" }, { value: "community", label: "Paper plane (Telegram)" }, { value: "offers", label: "Megaphone (offers)" },
+              ] },
+            ] },
         ] },
         { type: "repeater", key: "sections", label: "Sections, in order", hint: "Turn a section off to hide it. Reorder with the arrows.", itemLabel: "Section", titleKey: "key", newItem: () => ({ key: "newsletter", enabled: true }),
           fields: [

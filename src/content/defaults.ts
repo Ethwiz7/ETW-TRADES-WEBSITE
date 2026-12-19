@@ -32,11 +32,12 @@ export const defaults: SettingsMap = {
     primaryCta: { label: "Browse free lessons", href: "/education" },
     secondaryCta: { label: "See mentorship plans", href: "/#mentorship" },
     routesTitle: "Where to start",
+    routesSubtitle: "Pick the part that fits where you are today.",
     routes: [
-      { title: "Free education", body: "Lessons, videos and downloadable guides on structure, risk and execution.", href: "/education" },
-      { title: "Mentorship", body: "Learn the ETW process with a mentor reviewing your real trades.", href: "/#mentorship" },
-      { title: "Broker & prop firm deals", body: "Partners we use, with discount codes for ETW traders.", href: "/brokers" },
-      { title: "ETW Journal", body: "Our trading journal, with the current offers for ETW traders.", href: "/brokers#promotions" },
+      { title: "Free education", body: "Lessons, videos and downloadable guides on structure, risk and execution.", href: "/education", icon: "education", linkLabel: "Start learning" },
+      { title: "Mentorship", body: "Learn the ETW process with a mentor reviewing your real trades.", href: "/#mentorship", icon: "mentorship", linkLabel: "See the plans" },
+      { title: "Broker & prop firm deals", body: "Partners we use, with discount codes for ETW traders.", href: "/brokers", icon: "partners", linkLabel: "View partners" },
+      { title: "ETW Journal", body: "Our trading journal, with the current offers for ETW traders.", href: "/brokers#promotions", icon: "journal", linkLabel: "See the journal" },
     ],
     sections: [
       { key: "routes", enabled: true },

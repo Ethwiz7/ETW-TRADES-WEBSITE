@@ -25,7 +25,7 @@ export function Filters({ options, value, onChange, label }: { options: string[]
 }
 
 export default function Education() {
-  const { data: page } = useSettings("educationPage");
+  const { data: page, ready } = useSettings("educationPage");
   const { items, isLoading } = useCollection("lessons", { publishedOnly: true });
   const [category, setCategory] = useState("All");
   usePageMeta(page.title, page.subtitle);
@@ -38,7 +38,7 @@ export default function Education() {
 
   return (
     <PageShell>
-      <PageHero title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Education" }]} />
+      <PageHero ready={ready} title={page.title} subtitle={page.subtitle} crumbs={[{ label: "Education" }]} />
       <section className="shell py-12 md:py-16">
         <Filters label="Filter lessons by topic" options={categories} value={category} onChange={setCategory} />
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -73,8 +73,8 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
 }
 
 function Library() {
-  const { data } = useSettings("eduLibrary");
-  if (!data.items.length) return null;
+  const { data, ready } = useSettings("eduLibrary");
+  if (!ready || !data.items.length) return null;
   return (
     <section id="library" className="border-t border-line bg-white">
       <div className="shell py-16 md:py-20">
@@ -129,11 +129,11 @@ export function LessonPage() {
         </header>
         </div>
         {embed ? (
-          <div className="mx-auto mt-10 aspect-video max-w-4xl overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
+          <div className="mx-auto mt-10 aspect-video max-w-3xl overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
             <iframe src={embed} title={lesson.title} className="h-full w-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
           </div>
         ) : lesson.image ? (
-          <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-4xl rounded-[var(--radius-panel)] bg-mist" />
+          <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-3xl rounded-[var(--radius-panel)] bg-mist" />
         ) : null}
         {lesson.content && <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
         <div className="mx-auto mt-16 max-w-3xl border-t border-line pt-8">

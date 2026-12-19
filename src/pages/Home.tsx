@@ -18,7 +18,7 @@ const registry: Record<HomeSectionKey, () => JSX.Element | null> = {
 };
 
 export default function Home() {
-  const { data: home } = useSettings("homepage");
+  const { data: home, ready } = useSettings("homepage");
   usePageMeta();
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Home() {
   return (
     <PageShell>
       <Hero />
-      {home.sections.filter((s) => s.enabled && registry[s.key]).map(({ key }) => {
+      {ready && home.sections.filter((s) => s.enabled && registry[s.key]).map(({ key }) => {
         const Section = registry[key];
         return <Section key={key} />;
       })}

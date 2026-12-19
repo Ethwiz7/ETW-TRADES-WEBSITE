@@ -18,7 +18,9 @@ export const collectionQuery = <K extends CollectionKey>(name: K) => ({
 
 export function useSettings<K extends SettingsKey>(key: K) {
   const query = useQuery(settingsQuery(key));
-  return { ...query, data: query.data ?? withDefaults(key, null) };
+  // `ready` is false only on a first visit before Firestore answers. Sections
+  // wait for it, so visitors never see starter text flash before your own.
+  return { ...query, data: query.data ?? withDefaults(key, null), ready: query.data !== undefined || query.isError };
 }
 
 const sorters: { [K in CollectionKey]: (a: CollectionMap[K], b: CollectionMap[K]) => number } = {

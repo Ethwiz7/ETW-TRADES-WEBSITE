@@ -5,8 +5,8 @@ import { createAt } from "@/lib/db";
 import { externalHref } from "@/lib/format";
 
 export function Telegram() {
-  const { data: t } = useSettings("telegram");
-  if (!t.url) return null;
+  const { data: t, ready } = useSettings("telegram");
+  if (!ready || !t.url) return null;
   return (
     <section id="telegram" className="bg-white">
       <div className="shell pt-16 pb-6">
@@ -29,10 +29,12 @@ export function Telegram() {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function Newsletter() {
-  const { data: n } = useSettings("newsletter");
+  const { data: n, ready } = useSettings("newsletter");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<{ tone: "idle" | "ok" | "error"; text: string }>({ tone: "idle", text: "" });
   const [busy, setBusy] = useState(false);
+
+  if (!ready) return null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
