@@ -23,7 +23,7 @@ export function ReadingProgress({ target }: { target: RefObject<HTMLElement | nu
   }, [target]);
 
   return (
-    <div className="sticky top-[72px] z-30 bg-paper/95 py-3 backdrop-blur-sm">
+    <div className="sticky top-[68px] z-30 lg:top-[88px] bg-paper/95 py-3 backdrop-blur-sm">
       <div className="mx-auto max-w-[940px] px-5 sm:px-0">
         <div className="h-2.5 overflow-hidden rounded-full bg-line/70" role="progressbar" aria-label="Reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
           <div className="h-full rounded-full bg-[#6a96e0] transition-[width] duration-150 ease-out" style={{ width: `${Math.round(progress * 100)}%` }} />

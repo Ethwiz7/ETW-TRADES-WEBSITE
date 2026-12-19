@@ -36,33 +36,33 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="shell flex h-[72px] items-center justify-between gap-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${site.name} home`}>
-          <img src="/brand/logo-mark.png" alt="" width="38" height="38" className="h-[38px] w-[38px] rounded-full" />
-          <span className="font-display text-[21px] font-semibold tracking-tight text-navy">{site.name}</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-white shadow-[0_1px_12px_rgba(19,40,92,.06)]">
+      <div className="shell flex h-[68px] items-center justify-between gap-6 lg:h-[88px]">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={`${site.name} home`}>
+          <img src="/brand/logo-mark.png" alt="" width="52" height="52" className="h-11 w-11 rounded-full lg:h-[52px] lg:w-[52px]" />
+          <span className="font-display text-[22px] font-bold tracking-tight text-navy lg:text-[26px]">{site.name}</span>
         </Link>
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           {ready && site.nav.map((item) => {
             const active = isActive(item.href, location);
             return (
               <SmartLink key={item.href + item.label} href={item.href} aria-current={active ? "page" : undefined}
-                className={`relative whitespace-nowrap rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
+                className={`relative whitespace-nowrap rounded-md px-2.5 py-2 text-[16px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
                 {item.label}
-                {active && <span className="absolute inset-x-3 -bottom-[17px] h-[3px] rounded-full bg-amber" />}
+                {active && <span className="absolute inset-x-3 -bottom-[23px] h-[3px] rounded-full bg-amber" />}
               </SmartLink>
             );
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <SmartLink href="/#mentorship" className="btn-navy btn-sm hidden sm:inline-flex lg:hidden xl:inline-flex">Apply for mentorship</SmartLink>
+          <SmartLink href="/#mentorship" className="btn-navy hidden sm:inline-flex lg:hidden xl:inline-flex">Apply for mentorship</SmartLink>
           <button className="btn-ghost lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
       {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 top-[72px] bottom-0 overflow-y-auto border-t border-line bg-white lg:hidden">
+        <div id="mobile-nav" className="fixed inset-x-0 top-[68px] bottom-0 overflow-y-auto border-t border-line bg-white lg:hidden">
           <nav className="shell grid py-4" aria-label="Main">
             {site.nav.map((item) => (
               <SmartLink key={item.href + item.label} href={item.href} onClick={() => setOpen(false)}
