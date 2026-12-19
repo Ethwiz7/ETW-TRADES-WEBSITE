@@ -39,7 +39,8 @@ export type Broker = Stored & {
   id: number;
   name: string;
   kind?: "Broker" | "Prop firm";
-  logo?: string;
+  /** Logo URL. Named `image` because that is where the previous site saved it. */
+  image?: string;
   initials?: string;
   color?: string;
   note: string;

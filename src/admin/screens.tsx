@@ -79,8 +79,8 @@ export function BrokersScreen() {
     title: "Brokers & prop firms",
     singular: "partner",
     description: "Partners listed on the Brokers page, in this order.",
-    newItem: () => ({ id: Date.now(), name: "", kind: "Broker", note: "", url: "", offer: "", code: "", badge: "", logo: "", color: "#13285c", order: source.items.length }),
-    row: (b) => ({ title: b.name, subtitle: b.kind ?? "", meta: b.code ? `Code ${b.code}` : "", image: b.logo ?? "" }),
+    newItem: () => ({ id: Date.now(), name: "", kind: "Broker", note: "", url: "", offer: "", code: "", badge: "", image: "", color: "#13285c", order: source.items.length }),
+    row: (b) => ({ title: b.name, subtitle: b.kind ?? "", meta: b.code ? `Code ${b.code}` : "", image: b.image ?? "" }),
     viewUrl: () => "/brokers",
     fields: [
       { type: "text", key: "name", label: "Name", required: true },
@@ -90,7 +90,7 @@ export function BrokersScreen() {
       { type: "text", key: "offer", label: "Offer", placeholder: "e.g. 10% off your first challenge" },
       { type: "text", key: "code", label: "Discount code" },
       { type: "text", key: "badge", label: "Badge", placeholder: "e.g. Recommended" },
-      { type: "image", key: "logo", label: "Logo", folder: "partners", aspect: "square" },
+      { type: "image", key: "image", label: "Logo", folder: "partners", aspect: "square" },
       { type: "color", key: "color", label: "Colour behind the initials", hint: "Used when there's no logo." },
     ],
   });

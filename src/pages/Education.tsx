@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { Clock3, Download, FileText, PlayCircle } from "lucide-react";
 import { Breadcrumbs, PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { BackToTop, ReadingProgress } from "@/components/reading";
 import { img } from "@/lib/image";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
@@ -106,6 +107,7 @@ export function LessonPage() {
   const { id } = useParams<{ id: string }>();
   const { items, isLoading } = useCollection("lessons", { publishedOnly: true });
   const lesson = items.find((l) => String(l.id) === id);
+  const articleRef = useRef<HTMLElement>(null);
   usePageMeta(lesson?.title, lesson?.description);
 
   if (isLoading) return <PageShell><div className="shell py-20"><Skeleton className="h-[420px]" /></div></PageShell>;
@@ -116,8 +118,9 @@ export function LessonPage() {
 
   return (
     <PageShell>
-      <article className="shell py-10 md:py-14">
-        <div className="mx-auto max-w-3xl">
+      <ReadingProgress target={articleRef} />
+      <article ref={articleRef} className="shell pt-6 pb-14">
+        <div className="mx-auto max-w-[940px]">
         <Breadcrumbs items={[{ label: "Education", href: "/education" }, { label: lesson.title }]} />
         <header className="mt-8">
           <p className="flex flex-wrap items-center gap-2 text-muted">
@@ -129,17 +132,18 @@ export function LessonPage() {
         </header>
         </div>
         {embed ? (
-          <div className="mx-auto mt-10 aspect-video max-w-3xl overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
+          <div className="mx-auto mt-10 aspect-video max-w-[940px] overflow-hidden rounded-[var(--radius-panel)] bg-navy-deep">
             <iframe src={embed} title={lesson.title} className="h-full w-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
           </div>
         ) : lesson.image ? (
-          <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-3xl rounded-[var(--radius-panel)] bg-mist" />
+          <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-[940px] rounded-[var(--radius-panel)] bg-mist" />
         ) : null}
-        {lesson.content && <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
-        <div className="mx-auto mt-16 max-w-3xl border-t border-line pt-8">
+        {lesson.content && <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
+        <div className="mx-auto mt-14 max-w-[940px] border-t border-line pt-8">
           <Link href="/education" className="btn-soft">Back to all lessons</Link>
         </div>
       </article>
+      <BackToTop />
     </PageShell>
   );
 }

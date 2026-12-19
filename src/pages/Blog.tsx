@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { Search } from "lucide-react";
 import { Breadcrumbs, PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { BackToTop, ReadingProgress } from "@/components/reading";
 import { img } from "@/lib/image";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
@@ -80,6 +81,7 @@ export function PostPage() {
   const { id } = useParams<{ id: string }>();
   const { items, isLoading } = useCollection("posts", { publishedOnly: true });
   const post = items.find((p) => String(p.id) === id);
+  const articleRef = useRef<HTMLElement>(null);
   usePageMeta(post?.title, post?.excerpt);
 
   if (isLoading) return <PageShell><div className="shell py-20"><Skeleton className="h-[420px]" /></div></PageShell>;
@@ -91,16 +93,17 @@ export function PostPage() {
 
   return (
     <PageShell>
-      <article className="bg-white">
-        <div className="shell py-12 md:py-16">
-          <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} className="mx-auto max-w-3xl" />
-          <header className="mx-auto mt-8 max-w-3xl">
+      <ReadingProgress target={articleRef} />
+      <article ref={articleRef}>
+        <div className="shell pt-6 pb-14">
+          <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} className="mx-auto max-w-[940px]" />
+          <header className="mx-auto mt-8 max-w-[940px]">
             <p className="text-muted">{post.category}{postDate(post) && <>, {postDate(post)}</>}{minutes > 0 && <>, {minutes} min read</>}</p>
             <h1 className="mt-3 font-display text-[clamp(2rem,4.4vw,3.2rem)] font-semibold text-navy">{post.title}</h1>
             <p className="mt-5 text-xl text-muted">{post.excerpt}</p>
           </header>
-          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-3xl rounded-[var(--radius-panel)] bg-mist" />}
-          <div className="prose-etw mx-auto mt-12 max-w-3xl" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
+          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-[940px] rounded-[var(--radius-panel)] bg-mist" />}
+          <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
         </div>
       </article>
       {more.length > 0 && (
@@ -118,6 +121,7 @@ export function PostPage() {
           </div>
         </section>
       )}
+      <BackToTop />
     </PageShell>
   );
 }

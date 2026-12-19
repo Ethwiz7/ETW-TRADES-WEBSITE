@@ -57,23 +57,24 @@
 
 @layer components {
   /* Long-form text written in the admin editor. */
-  .prose-etw { @apply text-[18px] leading-[1.75] text-ink; overflow-wrap: anywhere; }
-  .prose-etw > * + * { margin-top: 1.1em; }
-  .prose-etw h2 { @apply mt-12 text-[1.9rem] font-semibold text-navy; }
-  .prose-etw h3 { @apply mt-9 text-[1.4rem] font-semibold text-navy; }
-  .prose-etw h4, .prose-etw h5, .prose-etw h6 { @apply mt-8 text-[1.15rem] font-semibold text-navy; }
-  .prose-etw h1 { @apply mt-12 text-[2rem] font-semibold text-navy; }
+  .prose-etw { color: #3d4452; font-size: 16.5px; line-height: 1.65; overflow-wrap: anywhere; }
+  .prose-etw > * + *, .prose-etw > div > * + * { margin-top: 0.9em; }
+  .prose-etw h1, .prose-etw h2, .prose-etw h3, .prose-etw h4, .prose-etw h5, .prose-etw h6 { color: #2b2f38; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+  .prose-etw h1 { font-size: 1.9rem; margin-top: 1.6em; }
+  .prose-etw h2 { font-size: 1.6rem; margin-top: 1.5em; }
+  .prose-etw h3 { font-size: 1.4rem; margin-top: 1.4em; }
+  .prose-etw h4, .prose-etw h5, .prose-etw h6 { font-size: 1.2rem; margin-top: 1.3em; }
+  .prose-etw :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 0.6em; }
   .prose-etw a { @apply font-medium text-navy underline decoration-amber decoration-2 underline-offset-3 hover:decoration-navy; }
   .prose-etw ul { @apply list-disc pl-6; }
   .prose-etw ol { @apply list-decimal pl-6; }
-  .prose-etw li + li { margin-top: .4em; }
-  .prose-etw blockquote { @apply border-l-4 border-amber bg-amber/8 py-3 pr-4 pl-5 text-ink; border-radius: 0 10px 10px 0; }
-  .prose-etw img { @apply h-auto w-full rounded-[var(--radius-media)] border border-line bg-mist; }
-  .prose-etw > div > * + * { margin-top: 1.1em; }
+  .prose-etw li + li { margin-top: .35em; }
+  .prose-etw blockquote { @apply border-l-4 border-amber bg-amber/8 py-3 pr-4 pl-5; border-radius: 0 10px 10px 0; }
+  .prose-etw img { @apply my-2 h-auto w-full rounded-[var(--radius-media)] border border-line bg-mist; }
   .prose-etw iframe { @apply aspect-video w-full rounded-[var(--radius-media)]; }
   .prose-etw code { @apply rounded bg-ink/6 px-1.5 py-0.5 text-[.9em]; }
   .prose-etw hr { @apply my-10 border-line; }
-  .prose-etw strong { @apply font-semibold; }
+  .prose-etw strong { @apply font-semibold; color: #2b2f38; }
 }
 
 /* The rising arrow in the hero draws once when the page loads. */

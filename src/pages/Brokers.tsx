@@ -54,8 +54,8 @@ function BrokerRow({ broker }: { broker: Broker }) {
   const initials = broker.initials || broker.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
     <li className="panel grid items-center gap-5 p-5 md:grid-cols-[auto_1fr_auto] md:p-6">
-      {broker.logo ? (
-        <img src={img(broker.logo, 128)} alt="" className="h-16 w-16 rounded-xl object-contain ring-1 ring-line" />
+      {broker.image ? (
+        <img src={img(broker.image, 160)} alt={`${broker.name} logo`} loading="lazy" decoding="async" className="h-16 w-16 rounded-xl bg-white object-contain p-1 ring-1 ring-line" />
       ) : (
         <span className="grid h-16 w-16 place-items-center rounded-xl font-display text-xl font-semibold text-white" style={{ background: broker.color || "var(--color-navy)" }}>{initials}</span>
       )}
@@ -121,9 +121,12 @@ function PromoGallery() {
         )}
 
         <div className="mt-8 grid gap-6 rounded-[var(--radius-panel)] bg-paper p-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
+          <div className="flex items-start gap-4">
+            {activeFirm.logoUrl && <img src={img(activeFirm.logoUrl, 128)} alt={`${activeFirm.name} logo`} className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-line" />}
+            <div>
             <h3 className="text-2xl font-semibold text-navy">{activeFirm.name}</h3>
             {activeFirm.note && <p className="mt-1 text-muted">{activeFirm.note}</p>}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {activeFirm.promoCode && <CopyCode code={activeFirm.promoCode} />}
