@@ -31,10 +31,21 @@ const sorters: { [K in CollectionKey]: (a: CollectionMap[K], b: CollectionMap[K]
   brokers: (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.name.localeCompare(b.name),
 };
 
+/** The previous site marked unpublished posts by writing "Draft" in place of
+    the date, without a status. Read those as real drafts, so they stay hidden
+    on the site and show as drafts in the admin. Saving one stores it cleanly. */
+export function normalizeLegacy<T extends { status?: string; date?: string; publishedAt?: string }>(item: T): T {
+  if (item.status !== "published" && !item.publishedAt && /^\s*draft\s*$/i.test(item.date ?? "")) {
+    const { date: _legacyDate, ...rest } = item;
+    return { ...rest, status: "draft" } as T;
+  }
+  return item;
+}
+
 /** A collection, sorted. Public pages pass `publishedOnly` to hide drafts. */
 export function useCollection<K extends CollectionKey>(name: K, { publishedOnly = false } = {}) {
   const query = useQuery(collectionQuery(name));
-  let items = [...(query.data ?? [])].sort(sorters[name] as (a: CollectionMap[K], b: CollectionMap[K]) => number);
+  let items = [...(query.data ?? [])].map((item) => normalizeLegacy(item as CollectionMap[K] & { date?: string; publishedAt?: string })).sort(sorters[name] as (a: CollectionMap[K], b: CollectionMap[K]) => number);
   if (publishedOnly) items = items.filter((item) => (item as { status?: string }).status !== "draft");
   return { ...query, items };
 }
