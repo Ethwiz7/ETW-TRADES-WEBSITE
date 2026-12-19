@@ -4,16 +4,107 @@
   "dailyLimit": 12,
   "keepDays": 7,
   "feeds": [
-    { "name": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_monetary.xml", "onlyKeywords": false, "image": "" },
-    { "name": "European Central Bank", "url": "https://www.ecb.europa.eu/rss/press.html", "onlyKeywords": true, "image": "" },
-    { "name": "FXStreet", "url": "https://www.fxstreet.com/rss/news", "onlyKeywords": true, "image": "" }
+    {
+      "name": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "onlyKeywords": false,
+      "image": ""
+    },
+    {
+      "name": "US Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/feed/cpi.rss",
+      "onlyKeywords": false,
+      "image": ""
+    },
+    {
+      "name": "US Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/feed/empsit.rss",
+      "onlyKeywords": false,
+      "image": ""
+    },
+    {
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/rss/press.html",
+      "onlyKeywords": true,
+      "image": ""
+    },
+    {
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/rss/news",
+      "onlyKeywords": true,
+      "image": ""
+    },
+    {
+      "name": "investingLive",
+      "url": "https://www.investinglive.com/feed/",
+      "onlyKeywords": true,
+      "image": ""
+    },
+    {
+      "name": "CNBC",
+      "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+      "onlyKeywords": true,
+      "image": ""
+    }
   ],
   "keywords": [
-    "Fed", "FOMC", "Powell", "Federal Reserve", "ECB", "Lagarde", "Bank of England", "BoE", "Bank of Japan", "BoJ",
-    "SNB", "RBA", "Bank of Canada", "RBNZ", "monetary policy", "interest rate", "rate decision", "rate cut", "rate hike",
-    "CPI", "inflation", "PCE", "Nonfarm Payrolls", "NFP", "jobs report", "unemployment", "GDP", "PMI", "retail sales",
-    "Treasury yields", "tariff", "recession", "OPEC", "Gold", "XAU/USD", "crude oil", "WTI", "Brent", "Bitcoin",
-    "US Dollar", "DXY", "EUR/USD", "GBP/USD", "USD/JPY", "S&P 500", "Nasdaq", "Dow Jones"
+    "Fed",
+    "FOMC",
+    "Powell",
+    "Federal Reserve",
+    "ECB",
+    "Lagarde",
+    "Bank of England",
+    "BoE",
+    "Bank of Japan",
+    "BoJ",
+    "SNB",
+    "RBA",
+    "Bank of Canada",
+    "RBNZ",
+    "monetary policy",
+    "interest rate",
+    "rate decision",
+    "rate cut",
+    "rate hike",
+    "CPI",
+    "inflation",
+    "PCE",
+    "Nonfarm Payrolls",
+    "NFP",
+    "jobs report",
+    "unemployment",
+    "GDP",
+    "PMI",
+    "retail sales",
+    "Treasury yields",
+    "tariff",
+    "recession",
+    "OPEC",
+    "Gold",
+    "XAU/USD",
+    "crude oil",
+    "WTI",
+    "Brent",
+    "Bitcoin",
+    "US Dollar",
+    "DXY",
+    "EUR/USD",
+    "GBP/USD",
+    "USD/JPY",
+    "S&P 500",
+    "Nasdaq",
+    "Dow Jones"
   ],
-  "skipWords": ["Price Forecast", "Price Prediction", "Price Analysis", "Technical Analysis", "Elliott Wave", "Sponsored", "banknote"]
+  "skipWords": [
+    "Price Forecast",
+    "Price Prediction",
+    "Price Analysis",
+    "Technical Analysis",
+    "Elliott Wave",
+    "Sponsored",
+    "banknote",
+    "Weekly Outlook",
+    "market news wrap"
+  ]
 }
