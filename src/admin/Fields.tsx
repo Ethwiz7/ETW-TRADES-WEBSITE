@@ -2,6 +2,7 @@ import { lazy, Suspense, useId, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, FileUp, GripVertical, ImageUp, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatBytes, uploadFile, uploadImage } from "@/lib/upload";
+import { fetchLinkDetails } from "@/lib/linkPreview";
 import { getPath, setPath, type Field } from "./schema";
 
 const RichText = lazy(() => import("./RichText").then((m) => ({ default: m.RichText })));
@@ -89,6 +90,8 @@ function FieldInput({ field, value, onChange, onChangeMany, root }: { field: Exc
         </div>
       );
     }
+    case "linkImport":
+      return <div>{label}<LinkImport id={id} value={String(value ?? "")} onChange={onChange} onFill={onChangeMany} root={root} />{hint}</div>;
     case "image":
       return <div><span className="label">{field.label}</span><ImageInput id={id} value={String(value ?? "")} onChange={onChange} folder={field.folder} aspect={field.aspect} />{hint}</div>;
     case "file":
@@ -106,6 +109,39 @@ function FieldInput({ field, value, onChange, onChangeMany, root }: { field: Exc
     case "repeater":
       return <div><span className="label">{field.label}</span>{hint && <div className="-mt-1 mb-2">{hint}</div>}<Repeater field={field} value={(value as Obj[]) ?? []} onChange={onChange} root={root} /></div>;
   }
+}
+
+/** A link field with a button that fills in the title, summary and image from that page. */
+function LinkImport({ id, value, onChange, onFill, root }: { id: string; value: string; onChange: (v: string) => void; onFill: (p: Obj) => void; root: Obj }) {
+  const [busy, setBusy] = useState(false);
+  async function load() {
+    if (!/^https?:\/\/|\./.test(value)) return toast.error("Paste the full link to the article first.");
+    setBusy(true);
+    try {
+      const d = await fetchLinkDetails(value.trim());
+      // Only fill what's still empty, so nothing you typed is overwritten.
+      const patch: Obj = {};
+      if (d.title && !root.title) patch.title = d.title;
+      if (d.excerpt && !root.excerpt) patch.excerpt = d.excerpt;
+      if (d.image && !root.image) patch.image = d.image;
+      if (d.source && !root.source) patch.source = d.source;
+      if (d.publishedAt && !root.publishedAt) patch.publishedAt = d.publishedAt;
+      if (Object.keys(patch).length) {
+        onFill(patch);
+        toast.success("Details filled in. Check them before publishing.");
+      } else toast.info("Nothing new to fill in. The fields already have content.");
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <input id={id} type="url" className="field flex-1" placeholder="https://etwjournal.com/blog/…" value={value} onChange={(e) => onChange(e.target.value.trim())} />
+      <button type="button" className="btn-navy shrink-0" onClick={load} disabled={busy || !value}>{busy ? "Fetching…" : "Fetch details"}</button>
+    </div>
+  );
 }
 
 export function ImageInput({ id, value, onChange, folder = "content", aspect }: { id?: string; value: string; onChange: (v: string) => void; folder?: string; aspect?: string }) {

@@ -12,9 +12,11 @@ export type ListConfig<T extends Obj> = {
   title: string;
   description?: string;
   singular: string;
-  fields: Field[];
+  fields: Field[] | ((item: T) => Field[]);
   row: (item: T) => Row;
   newItem: () => T;
+  /** Extra "add" buttons, e.g. "Add a link" next to "New post". */
+  extraNew?: { label: string; newItem: () => T }[];
   /** Posts and lessons can be kept as drafts. */
   draftable?: boolean;
   prepare?: (item: T, previous?: T) => T;
@@ -61,7 +63,10 @@ export function ListManager<T extends Obj>({ config, source }: { config: ListCon
           <h1 className="font-display text-[2.4rem] font-semibold text-navy">{config.title}</h1>
           {config.description && <p className="mt-1 max-w-2xl text-muted">{config.description}</p>}
         </div>
-        <button className="btn-amber shrink-0" onClick={() => setEditing({ item: config.newItem(), isNew: true })}><Plus size={18} />New {config.singular}</button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {config.extraNew?.map((x) => <button key={x.label} className="btn-soft" onClick={() => setEditing({ item: x.newItem(), isNew: true })}><Plus size={18} />{x.label}</button>)}
+          <button className="btn-amber" onClick={() => setEditing({ item: config.newItem(), isNew: true })}><Plus size={18} />New {config.singular}</button>
+        </div>
       </div>
 
       {source.items.length > 5 && (
@@ -178,7 +183,7 @@ function Editor<T extends Obj>({ config, initial, isNew, onClose, onSave, onDele
   async function save(status?: "draft" | "published") {
     let next = (status ? { ...value, status } : value) as T;
     if (status !== "draft") {
-      const missing = missingRequired(config.fields, next);
+      const missing = missingRequired(fieldsFor(config, next), next);
       if (missing) return toast.error(`Fill in "${missing}" before saving.`);
     } else if (!String(next.title ?? "").trim()) {
       return toast.error("Give it a title before saving the draft.");
@@ -215,7 +220,7 @@ function Editor<T extends Obj>({ config, initial, isNew, onClose, onSave, onDele
           </div>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
-          <FieldList fields={config.fields} value={value} onChange={(v) => setValue(v as T)} />
+          <FieldList fields={fieldsFor(config, value)} value={value} onChange={(v) => setValue(v as T)} />
         </div>
         <footer className="flex items-center gap-2 border-t border-line bg-white px-5 py-4 sm:px-7">
           {onDelete && <button className="btn-ghost text-loss" onClick={onDelete} disabled={busy} aria-label="Delete"><Trash2 size={17} /><span className="hidden sm:inline">Delete</span></button>}
@@ -233,6 +238,10 @@ function Editor<T extends Obj>({ config, initial, isNew, onClose, onSave, onDele
       </div>
     </div>
   );
+}
+
+function fieldsFor<T extends Obj>(config: ListConfig<T>, item: T) {
+  return typeof config.fields === "function" ? config.fields(item) : config.fields;
 }
 
 function isNewAndEmpty(value: Obj, initial: Obj) {

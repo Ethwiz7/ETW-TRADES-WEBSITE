@@ -6,6 +6,7 @@ import { JOURNAL_ID } from "@/content/types";
 import { FieldList } from "./Fields";
 import type { Book, Broker, Firm, LibraryItem, Lesson, Post, Program, PromoCard } from "@/content/types";
 import { formatDate, readingMinutes, slugify } from "@/lib/format";
+import { hostOf } from "@/lib/linkPreview";
 import { formatBytes } from "@/lib/upload";
 import { ListManager, type ListConfig } from "./ListManager";
 import { SettingsForm } from "./SettingsForm";
@@ -22,17 +23,27 @@ export function PostsScreen() {
   const config = cfg<Post>({
     title: "Blog posts",
     singular: "post",
-    description: "Write, edit and publish articles. Drafts stay hidden until you publish them.",
+    description: "Write articles here, or add a link to one published elsewhere, like ETW Journal. Drafts stay hidden until you publish them.",
     draftable: true,
     newItem: () => ({ id: Date.now(), title: "", excerpt: "", content: "", category: page.categories[0] ?? "", image: "", status: "draft" }),
-    row: (p) => ({ title: p.title, subtitle: p.category, meta: formatDate(p.publishedAt || p.date), image: p.image ?? "", status: p.status === "draft" ? "draft" : "published" }),
-    viewUrl: (p) => `/blog/${p.id}`,
+    extraNew: [{ label: "Add a link", newItem: () => ({ id: Date.now(), title: "", excerpt: "", externalUrl: "", source: "", category: page.categories[0] ?? "", image: "", status: "draft" }) }],
+    row: (p) => ({ title: p.title, subtitle: [p.category, p.externalUrl ? `Link to ${p.source || hostOf(p.externalUrl)}` : ""].filter(Boolean).join(", "), meta: formatDate(p.publishedAt || p.date), image: p.image ?? "", status: p.status === "draft" ? "draft" : "published" }),
+    viewUrl: (p) => p.externalUrl || `/blog/${p.id}`,
     prepare: (p, prev) => ({
       ...p,
-      minutes: readingMinutes(p.content),
+      source: p.externalUrl ? p.source || hostOf(p.externalUrl) : p.source,
+      minutes: p.externalUrl ? p.minutes : readingMinutes(p.content),
       publishedAt: p.status === "draft" ? p.publishedAt : p.publishedAt || (prev?.status === "published" ? prev.publishedAt : undefined) || new Date().toISOString(),
     }),
-    fields: [
+    fields: (p) => p.externalUrl !== undefined ? [
+      { type: "linkImport", key: "externalUrl", label: "Link to the article", required: true, hint: "Paste the address, then Fetch details to fill in the title, summary and image. Readers open it on that site." },
+      { type: "text", key: "title", label: "Title", required: true },
+      { type: "textarea", key: "excerpt", label: "Summary", required: true },
+      { type: "image", key: "image", label: "Cover image", folder: "blog" },
+      { type: "text", key: "source", label: "Shown as", placeholder: "ETW Journal", hint: "Where the article lives. Shown on the card." },
+      { type: "select", key: "category", label: "Category", options: page.categories, allowCustom: true },
+      { type: "date", key: "publishedAt", label: "Date" },
+    ] : [
       { type: "text", key: "title", label: "Title", required: true },
       { type: "textarea", key: "excerpt", label: "Summary", hint: "One or two sentences. Shown on the blog page and when the post is shared.", required: true },
       { type: "richtext", key: "content", label: "Article", required: true },

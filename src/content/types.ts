@@ -18,6 +18,9 @@ export type Post = Stored & {
   date?: string;
   minutes?: number;
   status?: Status;
+  /** Set for articles that live on another site (e.g. ETW Journal). */
+  externalUrl?: string;
+  source?: string;
 };
 
 export type Lesson = Stored & {

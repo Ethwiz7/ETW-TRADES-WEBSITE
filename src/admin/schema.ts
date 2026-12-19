@@ -13,6 +13,7 @@ export type Field =
   | { type: "richtext"; key: string; label: string; hint?: string; required?: boolean }
   | { type: "list"; key: string; label: string; hint?: string; placeholder?: string }
   | { type: "repeater"; key: string; label: string; hint?: string; itemLabel: string; titleKey: string; fields: Field[]; newItem: () => Record<string, unknown> }
+  | { type: "linkImport"; key: string; label: string; hint?: string; required?: boolean }
   | { type: "group"; label: string; hint?: string; fields: Field[] };
 
 export type Option = string | { value: string; label: string };

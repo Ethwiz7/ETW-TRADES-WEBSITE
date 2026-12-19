@@ -24,3 +24,12 @@ describe("article clean-up", () => {
     expect(out).toContain("w_1400");
   });
 });
+
+import { hostOf } from "./linkPreview";
+describe("hostOf", () => {
+  it("names the site an article lives on", () => {
+    expect(hostOf("https://www.etwjournal.com/blog/how-to")).toBe("etwjournal.com");
+    expect(hostOf("etwiz.space/post")).toBe("etwiz.space");
+    expect(hostOf("not a url")).toBe("");
+  });
+});
