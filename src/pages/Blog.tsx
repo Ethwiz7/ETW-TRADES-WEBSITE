@@ -15,9 +15,11 @@ import { Filters } from "./Education";
 import NotFound from "./NotFound";
 
 const postDate = (p: Post) => formatDate(p.publishedAt || p.date);
-/** Posts written here open on this site; linked posts open on theirs, in a new tab. */
+/** Linked articles you add open on their own site; your posts and market news open here. */
+const opensElsewhere = (p: Post) => Boolean(p.externalUrl) && !p.auto;
+
 function PostLink({ post, className, children }: { post: Post; className?: string; children: ReactNode }) {
-  if (post.externalUrl) {
+  if (opensElsewhere(post)) {
     return <a href={externalHref(post.externalUrl)} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
   }
   return <Link href={`/blog/${post.id}`} className={className}>{children}</Link>;
@@ -29,7 +31,9 @@ function PostMeta({ post }: { post: Post }) {
   return (
     <>
       {post.category}{date && <>, {date}</>}
-      {post.externalUrl && <span className="ml-1.5 inline-flex items-center gap-0.5 font-medium text-navy">on {post.source || hostOf(post.externalUrl)}<ArrowUpRight size={14} /></span>}
+      {post.externalUrl && (post.auto
+        ? <span className="ml-1.5 font-medium text-navy">from {post.source || hostOf(post.externalUrl)}</span>
+        : <span className="ml-1.5 inline-flex items-center gap-0.5 font-medium text-navy">on {post.source || hostOf(post.externalUrl)}<ArrowUpRight size={14} /></span>)}
     </>
   );
 }
@@ -48,6 +52,21 @@ function Cover({ post, width, className, priority }: { post: Post; width: number
     <div className={`${className} grid place-items-center bg-mist ring-1 ring-line`}>
       {post.externalUrl && <span className="px-6 text-center font-display text-xl font-semibold text-navy/70">{post.source || hostOf(post.externalUrl)}</span>}
     </div>
+  );
+}
+
+/** Credits the source of a market news story and links to the original. */
+function SourceNote({ post }: { post: Post }) {
+  const source = post.source || hostOf(post.externalUrl!);
+  return (
+    <aside className="mx-auto mt-10 flex max-w-[940px] flex-col gap-4 rounded-[var(--radius-panel)] bg-mist p-6 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-muted">
+        {post.content ? <>Official release from <strong className="text-navy">{source}</strong>, reproduced with credit.</> : <>This story is reported by <strong className="text-navy">{source}</strong>.</>}
+      </p>
+      <a href={externalHref(post.externalUrl!)} target="_blank" rel="noopener noreferrer" className="btn-navy shrink-0">
+        {post.content ? "View the original" : `Read the full story on ${source}`}<ArrowUpRight size={18} />
+      </a>
+    </aside>
   );
 }
 
@@ -127,7 +146,7 @@ export function PostPage() {
   if (isLoading) return <PageShell><div className="shell py-20"><Skeleton className="h-[420px]" /></div></PageShell>;
   if (!post) return <NotFound />;
 
-  if (post.externalUrl) {
+  if (opensElsewhere(post)) {
     return (
       <PageShell>
         <section className="shell py-14">
@@ -155,12 +174,13 @@ export function PostPage() {
         <div className="shell pt-6 pb-14">
           <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} className="mx-auto max-w-[940px]" />
           <header className="mx-auto mt-8 max-w-[940px]">
-            <p className="text-muted">{post.category}{postDate(post) && <>, {postDate(post)}</>}{minutes > 0 && <>, {minutes} min read</>}</p>
+            <p className="text-muted">{post.auto ? <PostMeta post={post} /> : <>{post.category}{postDate(post) && <>, {postDate(post)}</>}{minutes > 0 && <>, {minutes} min read</>}</>}</p>
             <h1 className="mt-3 font-display text-[clamp(2rem,4.4vw,3.2rem)] font-semibold text-navy">{post.title}</h1>
             <p className="mt-5 text-xl text-muted">{post.excerpt}</p>
           </header>
-          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-[940px] rounded-[var(--radius-panel)] bg-mist" />}
-          <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />
+          {post.image && <img src={img(post.image, 1600)} alt="" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" className="mx-auto mt-10 h-auto max-h-[560px] w-full max-w-[940px] rounded-[var(--radius-panel)] bg-mist object-cover" />}
+          {(post.content || !post.auto) && <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(post.content || `<p>${post.excerpt}</p>`) }} />}
+          {post.auto && post.externalUrl && <SourceNote post={post} />}
         </div>
       </article>
       {more.length > 0 && (

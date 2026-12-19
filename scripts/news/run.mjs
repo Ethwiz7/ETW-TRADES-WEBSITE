@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { chooseStories, parseFeed, rankStories, readMeta, toPost, withDefaults } from "./lib.mjs";
+import { chooseStories, extractArticle, parseFeed, rankStories, readMeta, toPost, withDefaults } from "./lib.mjs";
 
 const defaults = JSON.parse(readFileSync(new URL("../../src/content/seed/newsFeed.json", import.meta.url), "utf8"));
 const USER_AGENT = "Mozilla/5.0 (compatible; ETWTradesNews/1.0; +https://ethwiz.it.com)";
@@ -64,14 +64,18 @@ async function main() {
   const added = [];
   for (const story of chosen) {
     let meta = { image: "", description: "" };
+    let content = "";
     try {
-      meta = readMeta(await get(story.link, "text/html"), story.link);
+      const page = await get(story.link, "text/html");
+      meta = readMeta(page, story.link);
+      // Only official releases that may be reproduced with credit get their text copied.
+      if (story.feed.fullText) content = extractArticle(page, story.link);
     } catch (err) {
       console.log(`Couldn't open ${story.link} for its image and summary: ${err.message}`);
     }
     try {
       // create() fails if the story already exists, so a hidden story stays hidden.
-      await db.collection("posts").doc(String(story.id)).create(toPost(story, meta, settings.category, now));
+      await db.collection("posts").doc(String(story.id)).create(toPost(story, meta, settings.category, now, content));
       added.push(story.title);
       console.log(`Added: ${story.title} (${story.feed.name})`);
     } catch (err) {

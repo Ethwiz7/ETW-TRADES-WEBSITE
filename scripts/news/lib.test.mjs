@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chooseStories, cleanLink, clip, hasSkipWord, importance, parseFeed, rankStories, readMeta, storyId, summaryFor, toPost, withDefaults } from "./lib.mjs";
+import { chooseStories, cleanLink, extractArticle, clip, hasSkipWord, importance, parseFeed, rankStories, readMeta, storyId, summaryFor, toPost, withDefaults } from "./lib.mjs";
 
 const defaults = JSON.parse(readFileSync(new URL("../../src/content/seed/newsFeed.json", import.meta.url), "utf8"));
 const now = new Date("2026-12-18T12:00:00Z");
@@ -123,4 +123,27 @@ test("ids are stable whole numbers and text is clipped at a word", () => {
 test("stored settings override the defaults", () => {
   assert.equal(withDefaults(defaults, { dailyLimit: 5, keywords: null }).dailyLimit, 5);
   assert.deepEqual(withDefaults(defaults, { keywords: null }).keywords, defaults.keywords);
+});
+
+const fedPage = `<html><head><title>FOMC statement</title></head><body>
+<nav><a href="/">Home</a> <a href="/news">News</a></nav>
+<div id="article"><h3 class="title">Federal Reserve issues FOMC statement</h3>
+<p class="article__time">December 18, 2026</p>
+<div class="col-xs-12"><p style="color:red">Recent indicators suggest that economic activity has continued to expand at a solid pace. Job gains have slowed, and the unemployment rate has edged up but remains low. Inflation has made progress toward the Committee's 2 percent objective but remains somewhat elevated.</p>
+<p>In support of its goals, the Committee decided to lower the target range for the federal funds rate by 1/4 percentage point to 3-1/2 to 3-3/4 percent. See the <a href="/monetarypolicy/files/implementation.htm">implementation note</a>.</p>
+<p>Voting for the monetary policy action were the Chair and eleven members of the Committee, who agreed the outlook remains uncertain and risks are roughly balanced over the coming months.</p>
+<script>track()</script></div></div><footer>Board of Governors footer links and legal notices</footer></body></html>`;
+
+test("copies an official release's text, cleaned, with links made absolute", () => {
+  const html = extractArticle(fedPage, "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261218a.htm");
+  assert.match(html, /lower the target range for the federal funds rate/);
+  assert.match(html, /href="https:\/\/www\.federalreserve\.gov\/monetarypolicy\/files\/implementation\.htm"/);
+  assert.doesNotMatch(html, /style=|class=|<script|track\(|footer links|<nav/);
+});
+
+test("cuts a long release and returns nothing for a page with no article", () => {
+  const long = `<html><body><main><h1>CPI</h1><pre>${"CPI line of the release with numbers 0.3 percent\n".repeat(400)}</pre></main></body></html>`;
+  const html = extractArticle(long, "https://www.bls.gov/news.release/cpi.nr0.htm", 2000);
+  assert.ok(html.length < 2600 && html.endsWith("…</pre>"), html.slice(-60));
+  assert.equal(extractArticle("<html><body><p>Hi</p></body></html>", "https://a.com"), "");
 });

@@ -28,14 +28,23 @@ export function PostsScreen() {
     newItem: () => ({ id: Date.now(), title: "", excerpt: "", content: "", category: page.categories[0] ?? "", image: "", status: "draft" }),
     extraNew: [{ label: "Add a link", newItem: () => ({ id: Date.now(), title: "", excerpt: "", externalUrl: "", source: "", category: page.categories[0] ?? "", image: "", status: "draft" }) }],
     row: (p) => ({ title: p.title, subtitle: [p.category, p.auto ? `Added automatically from ${p.source}` : p.externalUrl ? `Link to ${p.source || hostOf(p.externalUrl)}` : ""].filter(Boolean).join(", "), meta: formatDate(p.publishedAt || p.date), image: p.image ?? "", status: p.status === "draft" ? "draft" : "published" }),
-    viewUrl: (p) => p.externalUrl || `/blog/${p.id}`,
+    viewUrl: (p) => (p.externalUrl && !p.auto ? p.externalUrl : `/blog/${p.id}`),
     prepare: (p, prev) => ({
       ...p,
       source: p.externalUrl ? p.source || hostOf(p.externalUrl) : p.source,
-      minutes: p.externalUrl ? p.minutes : readingMinutes(p.content),
+      minutes: p.externalUrl && !p.content ? p.minutes : readingMinutes(p.content),
       publishedAt: p.status === "draft" ? p.publishedAt : p.publishedAt || (prev?.status === "published" ? prev.publishedAt : undefined) || new Date().toISOString(),
     }),
-    fields: (p) => p.externalUrl !== undefined ? [
+    fields: (p) => p.auto ? [
+      { type: "text", key: "title", label: "Title", required: true },
+      { type: "textarea", key: "excerpt", label: "Summary" },
+      { type: "richtext", key: "content", label: "Article", hint: "Filled in for official releases. You can add your own notes too." },
+      { type: "image", key: "image", label: "Cover image", folder: "blog" },
+      { type: "url", key: "externalUrl", label: "Original story", hint: "Readers find this in the credit at the end of the post." },
+      { type: "text", key: "source", label: "Source" },
+      { type: "select", key: "category", label: "Category", options: page.categories, allowCustom: true },
+      { type: "date", key: "publishedAt", label: "Date" },
+    ] : p.externalUrl !== undefined ? [
       { type: "linkImport", key: "externalUrl", label: "Link to the article", required: true, hint: "Paste the address, then Fetch details to fill in the title, summary and image. Readers open it on that site." },
       { type: "text", key: "title", label: "Title", required: true },
       { type: "textarea", key: "excerpt", label: "Summary", required: true },
@@ -462,7 +471,7 @@ export function MarketNewsScreen() {
       <SettingsForm
         settingsKey="newsFeed"
         title="Market news"
-        description="Every 30 minutes, important trading news from these sources is added to the blog as linked stories, with the source's own image and summary. Readers open the full story on the source's site."
+        description="Every 30 minutes, the most important trading news from these sources is added to the blog as a post, with the source's own image and summary and a credit linking to the original."
         viewUrl="/blog"
         fields={[
           { type: "toggle", key: "enabled", label: "Add market news automatically" },
@@ -474,11 +483,12 @@ export function MarketNewsScreen() {
           {
             type: "repeater", key: "feeds", label: "Sources", itemLabel: "source", titleKey: "name",
             hint: "Any news feed (RSS) address works.",
-            newItem: () => ({ name: "", url: "", onlyKeywords: true, image: "" }),
+            newItem: () => ({ name: "", url: "", onlyKeywords: true, fullText: false, image: "" }),
             fields: [
               { type: "text", key: "name", label: "Shown as", required: true },
               { type: "url", key: "url", label: "Feed address", required: true },
               { type: "toggle", key: "onlyKeywords", label: "Only add headlines that mention an important topic", hint: "Turn off for sources where every item matters, like the Fed's monetary policy releases." },
+              { type: "toggle", key: "fullText", label: "Copy the full text onto the blog", hint: "Only for official sources that allow reuse with credit, like the Fed, BLS and ECB. Other stories show their headline, image and summary, with a link to the full story." },
               { type: "image", key: "image", label: "Fallback image", folder: "news", hint: "Used when a story has no image of its own." },
             ],
           },

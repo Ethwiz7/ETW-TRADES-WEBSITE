@@ -8,43 +8,50 @@
       "name": "Federal Reserve",
       "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
       "onlyKeywords": false,
-      "image": ""
+      "image": "",
+      "fullText": true
     },
     {
       "name": "US Bureau of Labor Statistics",
       "url": "https://www.bls.gov/feed/cpi.rss",
       "onlyKeywords": false,
-      "image": ""
+      "image": "",
+      "fullText": true
     },
     {
       "name": "US Bureau of Labor Statistics",
       "url": "https://www.bls.gov/feed/empsit.rss",
       "onlyKeywords": false,
-      "image": ""
+      "image": "",
+      "fullText": true
     },
     {
       "name": "European Central Bank",
       "url": "https://www.ecb.europa.eu/rss/press.html",
       "onlyKeywords": true,
-      "image": ""
+      "image": "",
+      "fullText": true
     },
     {
       "name": "Bank of England",
       "url": "https://www.bankofengland.co.uk/rss/news",
       "onlyKeywords": true,
-      "image": ""
+      "image": "",
+      "fullText": false
     },
     {
       "name": "investingLive",
       "url": "https://www.investinglive.com/feed/",
       "onlyKeywords": true,
-      "image": ""
+      "image": "",
+      "fullText": false
     },
     {
       "name": "CNBC",
       "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
       "onlyKeywords": true,
-      "image": ""
+      "image": "",
+      "fullText": false
     }
   ],
   "keywords": [

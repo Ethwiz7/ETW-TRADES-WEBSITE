@@ -3,6 +3,8 @@
    access here, so all of it is covered by lib.test.mjs. */
 import { createHash } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
+import { Readability } from "@mozilla/readability";
+import { JSDOM } from "jsdom";
 
 const FRESH_HOURS = 24;
 const MAX_PER_RUN = 3;
@@ -154,6 +156,60 @@ export function readMeta(html, pageUrl) {
   return { image, description: tags["og:description"] || tags["twitter:description"] || tags.description || "" };
 }
 
+const KEEP = new Set(["P", "H2", "H3", "H4", "UL", "OL", "BLOCKQUOTE", "PRE", "TABLE"]);
+
+/**
+ * The main text of an official release (Fed, BLS, ECB), as simple HTML the
+ * blog can show. Long releases are cut after about `maxChars` of text; the
+ * post links to the full release. Returns "" when no article is found.
+ */
+export function extractArticle(html, pageUrl, maxChars = 6000) {
+  const dom = new JSDOM(html, { url: pageUrl });
+  const article = new Readability(dom.window.document, { charThreshold: 200 }).parse();
+  if (!article?.content || (article.textContent ?? "").trim().length < 200) return "";
+  const doc = new JSDOM(`<body>${article.content}</body>`, { url: pageUrl }).window.document;
+  // Flatten wrappers down to the content blocks themselves.
+  const blocks = [];
+  const walk = (el) => {
+    for (const child of el.children) {
+      if (KEEP.has(child.tagName)) blocks.push(child);
+      else if (child.children.length) walk(child);
+      else if (child.textContent.trim()) {
+        const p = doc.createElement("p");
+        p.textContent = child.textContent.trim();
+        blocks.push(p);
+      }
+    }
+  };
+  walk(doc.body);
+  const out = [];
+  let used = 0;
+  for (const block of blocks) {
+    // Links: absolute, so they work on the blog. Everything else plain.
+    block.querySelectorAll("a[href]").forEach((a) => a.setAttribute("href", new URL(a.getAttribute("href"), pageUrl).toString()));
+    block.querySelectorAll("img, script, style, iframe, form").forEach((n) => n.remove());
+    for (const n of [block, ...block.querySelectorAll("*")]) {
+      for (const attr of [...n.attributes]) if (attr.name !== "href") n.removeAttribute(attr.name);
+    }
+    const length = block.textContent.trim().length;
+    if (!length) continue;
+    const room = maxChars - used;
+    if (length > room) {
+      // A long preformatted release (BLS) is cut at a line; anything else stops here.
+      if (block.tagName === "PRE" && room > 300) {
+        block.textContent = `${block.textContent.slice(0, Math.max(0, block.textContent.lastIndexOf("\n", room)))}\n…`;
+        out.push(block.outerHTML);
+      } else if (!used) {
+        out.push(block.outerHTML);
+      }
+      break;
+    }
+    out.push(block.outerHTML);
+    used += length;
+  }
+  return out.join("\n");
+}
+
 /** Shortens text at a word boundary. */
 export function clip(value, max = 220) {
   const t = String(value).replace(/\s+/g, " ").trim();
@@ -167,11 +223,18 @@ export function summaryFor(story, meta) {
   return clip(usable(meta.description) ? meta.description : usable(story.summary) ? story.summary : "");
 }
 
-export function toPost(story, meta, category, now = new Date()) {
+/**
+ * The blog post for a story. It opens on ETW Trades like any other post.
+ * `content` is the release text for official sources that allow reuse; other
+ * stories carry only their headline, image and summary, with a link to read
+ * the full story at the source.
+ */
+export function toPost(story, meta, category, now = new Date(), content = "") {
   return {
     id: story.id,
     title: clip(story.title, 160),
     excerpt: summaryFor(story, meta),
+    content,
     category,
     image: meta.image || story.feed.image || "",
     publishedAt: story.published.toISOString(),
