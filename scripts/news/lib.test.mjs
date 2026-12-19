@@ -71,12 +71,16 @@ test("always adds official releases and spaces topic stories through the day", (
   const first = chooseStories(ranked, { exists: new Set(), lastTopicAt: null, settings: defaults, now });
   assert.deepEqual(first.map((s) => s.title), ["Federal Reserve issues FOMC statement", "US CPI rises 0.3%, Fed bets & US Dollar jump"]);
 
-  // An hour later with 12 a day (one per two hours): only already-added items are left, no topic due.
+  // The daily limit counts everything added in the last 24 hours.
+  assert.equal(chooseStories(ranked, { exists: new Set(), lastTopicAt: null, addedLastDay: 2, settings: defaults, now }).length, 1);
+  assert.equal(chooseStories(ranked, { exists: new Set(), lastTopicAt: null, addedLastDay: 3, settings: defaults, now }).length, 0);
+
+  // An hour later (3 a day means one topic story about every 8 hours): nothing is due.
   const exists = new Set(first.map((s) => s.id));
   const soon = chooseStories(ranked, { exists, lastTopicAt: new Date(now.getTime() - 3600_000), settings: defaults, now });
   assert.equal(soon.length, 0);
 
-  const later = chooseStories(ranked, { exists, lastTopicAt: new Date(now.getTime() - 2 * 3600_000), settings: defaults, now });
+  const later = chooseStories(ranked, { exists, lastTopicAt: new Date(now.getTime() - 8 * 3600_000), addedLastDay: 2, settings: defaults, now });
   assert.equal(later.length, 1);
   assert.equal(later[0].kind, "topic");
 

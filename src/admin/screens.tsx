@@ -467,7 +467,7 @@ export function MarketNewsScreen() {
         fields={[
           { type: "toggle", key: "enabled", label: "Add market news automatically" },
           { type: "select", key: "category", label: "Blog category", options: page.categories, allowCustom: true, hint: "Stories are filed here, so readers can filter to them." },
-          { type: "number", key: "dailyLimit", label: "Most stories per day", min: 1, max: 50, hint: "Spread evenly through the day, picking the most important story each time. Releases from sources set to add every item, like the Fed, always go in." },
+          { type: "number", key: "dailyLimit", label: "Most stories per day", min: 1, max: 50, hint: "Counts everything added in any 24 hours, official releases included. Official releases like the Fed go first; other stories are spread through the day, picking the most important one each time." },
           { type: "number", key: "keepDays", label: "Keep stories for", min: 1, max: 60, suffix: "days", hint: "Older stories are removed from the blog by themselves." },
           { type: "list", chips: true, key: "keywords", label: "Important topics", placeholder: "e.g. CPI, or several separated by commas", hint: "A story is added when its headline mentions one of these. Stories that mention more of them come first." },
           { type: "list", chips: true, key: "skipWords", label: "Never add headlines containing", placeholder: "e.g. Price Forecast" },

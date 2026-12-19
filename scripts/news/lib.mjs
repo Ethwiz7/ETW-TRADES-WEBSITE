@@ -109,17 +109,21 @@ export function rankStories(feeds, settings, now = new Date()) {
 }
 
 /**
- * What this run adds. Releases from sources where every item matters are
- * always added (they are rare). Topic stories are spaced evenly through the
- * day, so a daily limit of 12 means one every two hours: the most important
- * story of that stretch, not the first twelve of the morning.
+ * What this run adds, never more than the daily limit in any 24 hours
+ * (`addedLastDay` counts what is already in). Releases from sources where
+ * every item matters, like the Fed, go first. Topic stories are spaced
+ * evenly, so a limit of 3 means one about every 8 hours: the most important
+ * story of that stretch, not the first three of the morning.
  */
-export function chooseStories(ranked, { exists, lastTopicAt, settings, now = new Date() }) {
+export function chooseStories(ranked, { exists, lastTopicAt, addedLastDay = 0, settings, now = new Date() }) {
+  const limit = Math.max(1, Number(settings.dailyLimit) || 1);
+  const room = Math.min(MAX_PER_RUN, limit - addedLastDay);
+  if (room <= 0) return [];
   const fresh = ranked.filter((s) => !exists.has(s.id));
-  const chosen = fresh.filter((s) => s.kind === "source").slice(0, MAX_PER_RUN);
-  const gap = (24 * 3600_000) / Math.max(1, Number(settings.dailyLimit) || 1);
+  const chosen = fresh.filter((s) => s.kind === "source").slice(0, room);
+  const gap = (24 * 3600_000) / limit;
   const due = !lastTopicAt || now.getTime() - lastTopicAt.getTime() >= gap * 0.9;
-  if (due) {
+  if (due && chosen.length < room) {
     // Look back to the last topic story (at least 3 hours, at most a day), so a
     // quiet spell or the very first run still picks the best recent story.
     const since = lastTopicAt ? now.getTime() - lastTopicAt.getTime() : 24 * 3600_000;

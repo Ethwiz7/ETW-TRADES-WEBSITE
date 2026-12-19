@@ -57,7 +57,9 @@ async function main() {
   const refs = ranked.map((s) => db.collection("posts").doc(String(s.id)));
   const snaps = refs.length ? await db.getAll(...refs) : [];
   const exists = new Set(snaps.filter((s) => s.exists).map((s) => Number(s.id)));
-  const chosen = chooseStories(ranked, { exists, lastTopicAt, settings, now });
+  const dayAgo = now.getTime() - 86_400_000;
+  const addedLastDay = autoPosts.filter((d) => new Date(d.get("createdAt")).getTime() > dayAgo).length;
+  const chosen = chooseStories(ranked, { exists, lastTopicAt, addedLastDay, settings, now });
 
   const added = [];
   for (const story of chosen) {
