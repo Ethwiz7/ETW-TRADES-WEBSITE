@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import {
-  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, NotebookPen, Settings, Users, X,
+  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Radio, NotebookPen, Settings, Users, X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { isFirebaseConfigured } from "@/lib/firebase";
@@ -19,6 +19,7 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Content",
     items: [
       { path: "posts", label: "Blog posts", icon: Newspaper, tabs: [{ label: "Posts", screen: S.PostsScreen }, { label: "Page heading", screen: S.BlogPageScreen }] },
+      { path: "news", label: "Market news", icon: Radio, tabs: [{ label: "Market news", screen: S.MarketNewsScreen }] },
       { path: "lessons", label: "Education", icon: GraduationCap, tabs: [{ label: "Lessons", screen: S.LessonsScreen }, { label: "PDF library", screen: S.LibraryScreen }, { label: "Page heading", screen: S.EducationPageScreen }, { label: "Library heading", screen: S.LibraryHeadingScreen }] },
       { path: "journal", label: "ETW Journal", icon: NotebookPen, tabs: [{ label: "Ad cards", screen: S.JournalCardsScreen }, { label: "Link & description", screen: S.JournalDetailsScreen }] },
       { path: "brokers", label: "Brokers & prop firms", icon: Handshake, tabs: [{ label: "Partners", screen: S.BrokersScreen }, { label: "Promotion cards", screen: S.CardsScreen }, { label: "Promotion firms", screen: S.FirmsScreen }, { label: "Page heading", screen: S.BrokersPageScreen }, { label: "Promotions heading", screen: S.PromotionsSectionScreen }] },

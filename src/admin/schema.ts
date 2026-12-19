@@ -11,7 +11,7 @@ export type Field =
   | { type: "image"; key: string; label: string; hint?: string; folder?: string; aspect?: string }
   | { type: "file"; key: string; label: string; hint?: string; folder: string; accept: string; nameKey: string; sizeKey: string }
   | { type: "richtext"; key: string; label: string; hint?: string; required?: boolean }
-  | { type: "list"; key: string; label: string; hint?: string; placeholder?: string }
+  | { type: "list"; key: string; label: string; hint?: string; placeholder?: string; chips?: boolean }
   | { type: "repeater"; key: string; label: string; hint?: string; itemLabel: string; titleKey: string; fields: Field[]; newItem: () => Record<string, unknown> }
   | { type: "linkImport"; key: string; label: string; hint?: string; required?: boolean }
   | { type: "group"; label: string; hint?: string; fields: Field[] };

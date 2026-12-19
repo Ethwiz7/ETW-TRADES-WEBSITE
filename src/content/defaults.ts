@@ -1,5 +1,6 @@
 import type { SettingsMap } from "./types";
 import legal from "./seed/legal.json";
+import newsFeed from "./seed/newsFeed.json";
 
 /* Starting content for each settings document.
    The site only falls back to these when a document doesn't exist in
@@ -169,6 +170,8 @@ export const defaults: SettingsMap = {
   },
 
   legal: { title: "Legal center", subtitle: "Your data, your risk and your relationship with ETW Trades, in plain English.", ...(legal as Pick<SettingsMap["legal"], "pages" | "faq">) },
+  newsFeed: newsFeed as SettingsMap["newsFeed"],
+  newsFeedStatus: { lastRun: "", added: 0, message: "" },
 };
 
 /** Fills in any field missing from a stored document with its default. */

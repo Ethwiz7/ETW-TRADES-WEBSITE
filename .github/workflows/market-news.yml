@@ -1,0 +1,45 @@
+# Adds important trading news to the blog every 30 minutes.
+# Settings live in the admin (Content › Market news); this only runs the job.
+# Needs the FIREBASE_SERVICE_ACCOUNT secret (see README, "Market news").
+name: Market news
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write # lets the keep-alive step below re-enable this schedule
+
+concurrency:
+  group: market-news
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/news/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/news
+      - run: npm test
+        working-directory: scripts/news
+      - run: npm start
+        working-directory: scripts/news
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # GitHub pauses scheduled jobs in repositories with no commits for 60
+      # days. Re-enabling the workflow keeps the news running while the site
+      # itself goes unchanged.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        run: gh workflow enable market-news.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

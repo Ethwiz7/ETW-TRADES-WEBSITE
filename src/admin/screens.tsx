@@ -23,11 +23,11 @@ export function PostsScreen() {
   const config = cfg<Post>({
     title: "Blog posts",
     singular: "post",
-    description: "Write articles here, or add a link to one published elsewhere, like ETW Journal. Drafts stay hidden until you publish them.",
+    description: "Write articles here, or add a link to one published elsewhere, like ETW Journal. Drafts stay hidden until you publish them. To hide a market news story, switch it to draft rather than deleting it, so it isn't added again.",
     draftable: true,
     newItem: () => ({ id: Date.now(), title: "", excerpt: "", content: "", category: page.categories[0] ?? "", image: "", status: "draft" }),
     extraNew: [{ label: "Add a link", newItem: () => ({ id: Date.now(), title: "", excerpt: "", externalUrl: "", source: "", category: page.categories[0] ?? "", image: "", status: "draft" }) }],
-    row: (p) => ({ title: p.title, subtitle: [p.category, p.externalUrl ? `Link to ${p.source || hostOf(p.externalUrl)}` : ""].filter(Boolean).join(", "), meta: formatDate(p.publishedAt || p.date), image: p.image ?? "", status: p.status === "draft" ? "draft" : "published" }),
+    row: (p) => ({ title: p.title, subtitle: [p.category, p.auto ? `Added automatically from ${p.source}` : p.externalUrl ? `Link to ${p.source || hostOf(p.externalUrl)}` : ""].filter(Boolean).join(", "), meta: formatDate(p.publishedAt || p.date), image: p.image ?? "", status: p.status === "draft" ? "draft" : "published" }),
     viewUrl: (p) => p.externalUrl || `/blog/${p.id}`,
     prepare: (p, prev) => ({
       ...p,
@@ -432,5 +432,58 @@ export function LegalScreen() {
         { type: "repeater", key: "faq", label: "Quick answers", itemLabel: "Question", titleKey: "question", newItem: () => ({ question: "", answer: "" }),
           fields: [{ type: "text", key: "question", label: "Question" }, { type: "textarea", key: "answer", label: "Answer" }] },
       ]} />
+  );
+}
+
+/* ---------- Market news ---------- */
+function ago(iso: string) {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  return hours < 48 ? `${hours} hour${hours === 1 ? "" : "s"} ago` : formatDate(iso);
+}
+
+export function MarketNewsScreen() {
+  const { data: page } = useSettings("blogPage");
+  const { data: status } = useSettings("newsFeedStatus");
+  const { data: feed } = useSettings("newsFeed");
+  const stale = !status.lastRun || Date.now() - new Date(status.lastRun).getTime() > 3 * 3600_000;
+  return (
+    <div className="space-y-6">
+      <div role="status" className={`rounded-[var(--radius-panel)] p-4 text-sm ring-1 ${stale ? "bg-amber/10 ring-amber/40" : "bg-mist ring-line"}`}>
+        {status.lastRun ? (
+          <p><strong className="text-navy">Last checked {ago(status.lastRun)}.</strong> {status.message}{stale && " It normally checks every 30 minutes, so the scheduled job may be paused. Open the Actions tab of the website repository on GitHub to see why."}</p>
+        ) : (
+          <p><strong className="text-navy">Not running yet.</strong> The news is fetched by a scheduled job on GitHub. It starts once the Firebase key is added to the repository, as the README explains.</p>
+        )}
+        {!feed.enabled && <p className="mt-1">Automatic news is switched off, so nothing new is added.</p>}
+      </div>
+      <SettingsForm
+        settingsKey="newsFeed"
+        title="Market news"
+        description="Every 30 minutes, important trading news from these sources is added to the blog as linked stories, with the source's own image and summary. Readers open the full story on the source's site."
+        viewUrl="/blog"
+        fields={[
+          { type: "toggle", key: "enabled", label: "Add market news automatically" },
+          { type: "select", key: "category", label: "Blog category", options: page.categories, allowCustom: true, hint: "Stories are filed here, so readers can filter to them." },
+          { type: "number", key: "dailyLimit", label: "Most stories per day", min: 1, max: 50, hint: "Spread evenly through the day, picking the most important story each time. Releases from sources set to add every item, like the Fed, always go in." },
+          { type: "number", key: "keepDays", label: "Keep stories for", min: 1, max: 60, suffix: "days", hint: "Older stories are removed from the blog by themselves." },
+          { type: "list", chips: true, key: "keywords", label: "Important topics", placeholder: "e.g. CPI, or several separated by commas", hint: "A story is added when its headline mentions one of these. Stories that mention more of them come first." },
+          { type: "list", chips: true, key: "skipWords", label: "Never add headlines containing", placeholder: "e.g. Price Forecast" },
+          {
+            type: "repeater", key: "feeds", label: "Sources", itemLabel: "source", titleKey: "name",
+            hint: "Any news feed (RSS) address works.",
+            newItem: () => ({ name: "", url: "", onlyKeywords: true, image: "" }),
+            fields: [
+              { type: "text", key: "name", label: "Shown as", required: true },
+              { type: "url", key: "url", label: "Feed address", required: true },
+              { type: "toggle", key: "onlyKeywords", label: "Only add headlines that mention an important topic", hint: "Turn off for sources where every item matters, like the Fed's monetary policy releases." },
+              { type: "image", key: "image", label: "Fallback image", folder: "news", hint: "Used when a story has no image of its own." },
+            ],
+          },
+        ]}
+      />
+    </div>
   );
 }

@@ -105,7 +105,9 @@ function FieldInput({ field, value, onChange, onChangeMany, root }: { field: Exc
         </div>
       );
     case "list":
-      return <div><span className="label">{field.label}</span><ListInput value={(value as string[]) ?? []} onChange={onChange} placeholder={field.placeholder} label={field.label} />{hint}</div>;
+      return <div><span className="label">{field.label}</span>{field.chips
+        ? <ChipInput value={(value as string[]) ?? []} onChange={onChange} placeholder={field.placeholder} label={field.label} />
+        : <ListInput value={(value as string[]) ?? []} onChange={onChange} placeholder={field.placeholder} label={field.label} />}{hint}</div>;
     case "repeater":
       return <div><span className="label">{field.label}</span>{hint && <div className="-mt-1 mb-2">{hint}</div>}<Repeater field={field} value={(value as Obj[]) ?? []} onChange={onChange} root={root} /></div>;
   }
@@ -249,6 +251,35 @@ function ListInput({ value, onChange, placeholder, label }: { value: string[]; o
         </ul>
       )}
       <div className="flex gap-2 border-t border-line p-2 first:border-0">
+        <input className="field flex-1 py-2" value={draft} placeholder={placeholder ?? "Type and press Enter"} aria-label={`Add to ${label}`}
+          onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+        <button type="button" className="btn-navy btn-sm" onClick={add} disabled={!draft.trim()}><Plus size={16} />Add</button>
+      </div>
+    </div>
+  );
+}
+
+/** Short words where order doesn't matter, shown as removable chips. */
+function ChipInput({ value, onChange, placeholder, label }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; label: string }) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const words = draft.split(",").map((w) => w.trim()).filter((w) => w && !value.some((v) => v.toLowerCase() === w.toLowerCase()));
+    if (words.length) onChange([...value, ...words]);
+    setDraft("");
+  };
+  return (
+    <div className="rounded-[var(--radius-control)] border border-line bg-white p-2">
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5 p-1 pb-2.5">
+          {value.map((item, i) => (
+            <li key={item + i} className="inline-flex items-center gap-0.5 rounded-full bg-mist py-1 pr-1 pl-3 text-sm text-navy">
+              {item}
+              <button type="button" className="rounded-full p-0.5 text-muted hover:bg-white hover:text-loss" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`Remove ${item}`}><X size={14} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex gap-2">
         <input className="field flex-1 py-2" value={draft} placeholder={placeholder ?? "Type and press Enter"} aria-label={`Add to ${label}`}
           onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
         <button type="button" className="btn-navy btn-sm" onClick={add} disabled={!draft.trim()}><Plus size={16} />Add</button>

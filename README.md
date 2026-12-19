@@ -43,6 +43,29 @@ Content lives in Firestore, using the same collections and documents as the prev
 
 `src/content/defaults.ts` holds the starting text for each settings document. The site only uses it when that document doesn't exist yet. The first save from the admin writes the edited version to Firestore.
 
+## Market news
+
+Every 30 minutes a GitHub Actions job (`.github/workflows/market-news.yml`, code in
+`scripts/news/`) reads the news sources set in the admin under **Content › Market news**,
+and adds the important stories to the blog as linked posts in the News category. Each
+story uses the source's own preview image and summary and links to the full article
+there. Stories older than the "keep for" setting are removed by themselves. The admin
+page shows when the job last ran and what it added.
+
+**One-time setup (about 5 minutes).** The job needs permission to write to Firestore:
+
+1. In the [Firebase console](https://console.firebase.google.com/project/etw-trades/settings/serviceaccounts/adminsdk),
+   open Project settings › Service accounts and click **Generate new private key**. A
+   `.json` file downloads. Keep it private and never commit it.
+2. On GitHub, open this repository's **Settings › Secrets and variables › Actions** and
+   click **New repository secret**. Name it `FIREBASE_SERVICE_ACCOUNT` and paste the
+   whole contents of the `.json` file as the value.
+3. Open the **Actions** tab, choose **Market news**, and click **Run workflow** to run it
+   straight away. After that it runs by itself.
+
+To hide a story, switch it to draft in Blog posts; deleting it would let the next run add
+it again while it is still in the source's feed. Tests: `npm test --prefix scripts/news`.
+
 ## Adding a field
 
 Admin forms are generated from field lists in `src/admin/screens.tsx`. To make something new editable, add its type to `src/content/types.ts`, give it a starting value in `defaults.ts`, show it on the page, and add one line to the right screen in `screens.tsx`.

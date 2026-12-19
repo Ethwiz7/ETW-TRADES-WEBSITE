@@ -1,0 +1,15 @@
+{
+  "name": "etw-market-news",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled job that adds important trading news to the ETW Trades blog.",
+  "scripts": {
+    "start": "node run.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.0",
+    "firebase-admin": "^13.0.0"
+  }
+}

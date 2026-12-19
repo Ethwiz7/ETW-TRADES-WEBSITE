@@ -21,6 +21,9 @@ export type Post = Stored & {
   /** Set for articles that live on another site (e.g. ETW Journal). */
   externalUrl?: string;
   source?: string;
+  /** Set on stories the market news job added by itself. */
+  auto?: boolean;
+  autoKind?: "topic" | "source";
 };
 
 export type Lesson = Stored & {
@@ -146,6 +149,11 @@ export type PageCopy = { title: string; subtitle: string; categories: string[] }
 export type LegalPage = { slug: string; title: string; summary: string; updated: string; content: string };
 export type LegalSettings = { title: string; subtitle: string; pages: LegalPage[]; faq: { question: string; answer: string }[] };
 
+export type NewsSource = { name: string; url: string; onlyKeywords: boolean; image: string };
+export type NewsFeedSettings = { enabled: boolean; category: string; dailyLimit: number; keepDays: number; feeds: NewsSource[]; keywords: string[]; skipWords: string[] };
+/** Written by the scheduled job after every run, so the admin can see it's alive. */
+export type NewsFeedStatus = { lastRun: string; added: number; message: string };
+
 export type SettingsMap = {
   site: SiteSettings;
   homepage: HomepageSettings;
@@ -160,6 +168,8 @@ export type SettingsMap = {
   blogPage: PageCopy;
   brokersPage: PageCopy;
   legal: LegalSettings;
+  newsFeed: NewsFeedSettings;
+  newsFeedStatus: NewsFeedStatus;
 };
 export type SettingsKey = keyof SettingsMap;
 

@@ -34,6 +34,23 @@ function PostMeta({ post }: { post: Post }) {
   );
 }
 
+/** A post's cover. Images from other sites can be missing or blocked, so a
+    linked story without one shows its source's name instead. */
+function Cover({ post, width, className, priority }: { post: Post; width: number; className: string; priority?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (post.image && !failed) {
+    return (
+      <img src={img(post.image, width)} alt="" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+        {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} className={`${className} bg-mist object-cover`} />
+    );
+  }
+  return (
+    <div className={`${className} grid place-items-center bg-mist ring-1 ring-line`}>
+      {post.externalUrl && <span className="px-6 text-center font-display text-xl font-semibold text-navy/70">{post.source || hostOf(post.externalUrl)}</span>}
+    </div>
+  );
+}
+
 const postMinutes = (p: Post) => p.minutes || (p.content ? readingMinutes(p.content) : 0);
 
 export default function Blog() {
@@ -50,7 +67,9 @@ export default function Blog() {
 
   const q = query.trim().toLowerCase();
   const visible = items.filter((p) => (category === "All" || p.category === category) && (!q || `${p.title} ${p.excerpt}`.toLowerCase().includes(q)));
-  const [lead, ...rest] = visible;
+  // The feature spot goes to your newest own article, not the latest news headline.
+  const lead = visible.find((p) => !p.auto) ?? visible[0];
+  const rest = visible.filter((p) => p !== lead);
   const showLead = lead && category === "All" && !q;
 
   return (
@@ -70,7 +89,7 @@ export default function Blog() {
 
         {showLead && (
           <PostLink post={lead} className="group mt-10 grid items-center gap-8 border-b border-line pb-12 md:grid-cols-[1.2fr_1fr]">
-            {lead.image ? <img src={img(lead.image, 1000)} alt="" fetchPriority="high" decoding="async" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-navy" />}
+            <Cover post={lead} width={1000} priority className="aspect-[16/10] w-full rounded-[var(--radius-media)]" />
             <div>
               <p className="text-sm text-muted"><PostMeta post={lead} /></p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold text-navy decoration-amber decoration-[3px] underline-offset-[6px] group-hover:underline">{lead.title}</h2>
@@ -82,10 +101,10 @@ export default function Blog() {
         <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {(showLead ? rest : visible).map((post) => (
             <PostLink key={post.id} post={post} className="group block">
-              {post.image ? <img src={img(post.image, 640)} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-[var(--radius-media)] object-cover" /> : <div className="aspect-[16/10] rounded-[var(--radius-media)] bg-paper ring-1 ring-line" />}
+              <Cover post={post} width={640} className="aspect-[16/10] w-full rounded-[var(--radius-media)]" />
               <p className="mt-4 text-sm text-muted"><PostMeta post={post} /></p>
               <h3 className="mt-1 text-[1.35rem] font-semibold text-navy decoration-amber decoration-2 underline-offset-4 group-hover:underline">{post.title}</h3>
-              <p className="mt-1.5 line-clamp-2 text-muted">{post.excerpt}</p>
+              {post.excerpt && <p className="mt-1.5 line-clamp-2 text-muted">{post.excerpt}</p>}
             </PostLink>
           ))}
         </div>
