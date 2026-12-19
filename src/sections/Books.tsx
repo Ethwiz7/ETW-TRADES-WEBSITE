@@ -1,0 +1,64 @@
+import { useSettings } from "@/content/hooks";
+import { SectionHead } from "@/components/ui";
+import { externalHref } from "@/lib/format";
+import type { Book } from "@/content/types";
+
+export function Books() {
+  const { data } = useSettings("bookStore");
+  if (!data.books.length) return null;
+
+  return (
+    <section id="books" className="bg-white">
+      <div className="shell py-20 md:py-28">
+        <SectionHead title={data.section.title} subtitle={data.section.subtitle} />
+        <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {data.books.map((book) => <BookItem key={book.id} book={book} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BookItem({ book }: { book: Book }) {
+  const href = externalHref(book.checkoutUrl);
+  const canBuy = href && href !== "#";
+  return (
+    <article className="flex flex-col">
+      <div className="relative">
+        {book.thumbnailUrl ? (
+          <img src={book.thumbnailUrl} alt={`Cover of ${book.title}`} loading="lazy" className="aspect-[3/4] w-full rounded-[var(--radius-media)] object-cover shadow-[0_18px_40px_-18px_rgba(10,24,56,.45)]" />
+        ) : (
+          <TypeCover book={book} />
+        )}
+        {book.badge && <span className="absolute top-3 right-3 rounded-full bg-amber px-3 py-1 text-[13px] font-semibold text-navy-deep">{book.badge}</span>}
+      </div>
+      <p className="mt-5 text-sm text-muted">{book.tag}{book.author && <>, by {book.author}</>}</p>
+      <h3 className="mt-1 text-2xl font-semibold text-navy">{book.title}</h3>
+      <p className="mt-2 flex-1 text-muted">{book.description}</p>
+      <div className="mt-5 flex items-center justify-between gap-4">
+        <p className="num">
+          <span className="font-display text-2xl font-semibold text-ink">{book.price}</span>
+          {book.compareAtPrice && <s className="ml-2 text-muted">{book.compareAtPrice}</s>}
+        </p>
+        {canBuy ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" className={book.highlighted ? "btn-amber" : "btn-navy"}>{book.buttonLabel || "Buy now"}</a>
+        ) : (
+          <span className="text-sm font-medium text-muted">Coming soon</span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** A typeset cover for books that don't have artwork yet. */
+function TypeCover({ book }: { book: Book }) {
+  return (
+    <div className={`flex aspect-[3/4] flex-col justify-between rounded-[var(--radius-media)] p-7 shadow-[0_18px_40px_-18px_rgba(10,24,56,.45)] ${book.highlighted ? "bg-navy text-white" : "bg-paper text-navy ring-1 ring-line"}`}>
+      <img src={book.highlighted ? "/brand/logo-mark-white.png" : "/brand/logo-mark.png"} alt="" className={`h-11 w-11 ${book.highlighted ? "" : "rounded-full"}`} />
+      <div>
+        <p className="font-display text-[2rem] font-bold leading-[1]">{book.title}</p>
+        <p className={`mt-4 text-sm ${book.highlighted ? "text-white/60" : "text-muted"}`}>{book.author}</p>
+      </div>
+    </div>
+  );
+}

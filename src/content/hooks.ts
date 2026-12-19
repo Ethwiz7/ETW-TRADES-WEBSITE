@@ -1,0 +1,53 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getSettings, listCollection, putItem, putSettings, removeItem } from "@/lib/db";
+import { isFirebaseConfigured } from "@/lib/firebase";
+import { withDefaults } from "./defaults";
+import type { CollectionKey, CollectionMap, SettingsKey, SettingsMap } from "./types";
+
+export function useSettings<K extends SettingsKey>(key: K) {
+  const query = useQuery({
+    queryKey: ["settings", key],
+    queryFn: async () => withDefaults(key, isFirebaseConfigured ? await getSettings<SettingsMap[K]>(key) : null),
+    staleTime: 60_000,
+  });
+  return { ...query, data: query.data ?? withDefaults(key, null) };
+}
+
+const sorters: { [K in CollectionKey]: (a: CollectionMap[K], b: CollectionMap[K]) => number } = {
+  posts: (a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.id - a.id,
+  lessons: (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || b.id - a.id,
+  brokers: (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.name.localeCompare(b.name),
+};
+
+/** A collection, sorted. Public pages pass `publishedOnly` to hide drafts. */
+export function useCollection<K extends CollectionKey>(name: K, { publishedOnly = false } = {}) {
+  const query = useQuery({
+    queryKey: ["collection", name],
+    queryFn: async () => (isFirebaseConfigured ? await listCollection<CollectionMap[K]>(name) : []),
+    staleTime: 60_000,
+  });
+  let items = [...(query.data ?? [])].sort(sorters[name] as (a: CollectionMap[K], b: CollectionMap[K]) => number);
+  if (publishedOnly) items = items.filter((item) => (item as { status?: string }).status !== "draft");
+  return { ...query, items };
+}
+
+export function useContentMutations() {
+  const client = useQueryClient();
+  return {
+    async saveSettings<K extends SettingsKey>(key: K, value: SettingsMap[K]) {
+      await putSettings(key, value);
+      client.setQueryData(["settings", key], value);
+    },
+    async saveItem<K extends CollectionKey>(name: K, item: CollectionMap[K]) {
+      await putItem(name, item as CollectionMap[K] & Record<string, unknown>);
+      client.setQueryData<CollectionMap[K][]>(["collection", name], (old = []) => {
+        const rest = old.filter((o) => o.id !== item.id);
+        return [...rest, item];
+      });
+    },
+    async deleteItem<K extends CollectionKey>(name: K, item: CollectionMap[K]) {
+      await removeItem(name, item);
+      client.setQueryData<CollectionMap[K][]>(["collection", name], (old = []) => old.filter((o) => o.id !== item.id));
+    },
+  };
+}

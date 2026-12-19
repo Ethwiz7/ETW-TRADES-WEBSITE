@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Free PDF library: cover thumbnails + PDF files, uploaded from
+    // the /admin "PDF Library" tab. Public can read/download; only a
+    // signed-in admin can upload, replace, or delete, capped at 30MB
+    // per file (matches the admin UI's client-side limit).
+    match /edu-library/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.resource.size < 30 * 1024 * 1024;
+    }
+
+
+    // Images (covers, logos, promotion cards) upload to Cloudinary instead.
+
+    // Everything else: closed by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

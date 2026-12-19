@@ -1,0 +1,21 @@
+[
+  {
+    "origin": [
+      "https://ethwiz.it.com",
+      "https://www.ethwiz.it.com",
+      "https://etwtrades.com",
+      "https://www.etwtrades.com",
+      "http://localhost:5173",
+      "http://localhost:3000"
+    ],
+    "method": ["GET", "POST", "PUT", "DELETE", "HEAD"],
+    "responseHeader": [
+      "Content-Type",
+      "Authorization",
+      "Content-Length",
+      "User-Agent",
+      "x-goog-resumable"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

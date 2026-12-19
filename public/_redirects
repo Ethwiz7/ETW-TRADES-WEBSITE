@@ -1,0 +1,10 @@
+# Old addresses from the previous site
+/trading-journal         /                          301
+/blog-admin              /admin                     301
+/legal-center.html       /legal                     301
+/terms-of-service.html   /legal/terms-of-service    301
+/privacy-policy.html     /legal/privacy-policy      301
+/disclaimer.html         /legal/disclaimer          301
+
+# Single-page app: every other path is handled in the browser
+/*  /index.html  200
