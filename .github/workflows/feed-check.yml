@@ -1,0 +1,32 @@
+name: Feed check
+on: { push: { branches: [feed-check] } }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/news
+      - run: >
+          node check.mjs
+          https://www.investinglive.com/feed/
+          https://www.investinglive.com/feed/news/
+          https://www.cnbc.com/id/20910258/device/rss/rss.html
+          https://www.cnbc.com/id/10000664/device/rss/rss.html
+          https://feeds.marketwatch.com/marketwatch/topstories/
+          https://feeds.content.dowjones.io/public/rss/mw_topstories
+          https://finance.yahoo.com/news/rssindex
+          https://www.bls.gov/feed/cpi.rss
+          https://www.bls.gov/feed/empsit.rss
+          https://www.bankofengland.co.uk/rss/news
+          https://www.boj.or.jp/en/rss/whatsnew.xml
+          https://www.coindesk.com/arc/outboundfeeds/rss/
+          https://cointelegraph.com/rss
+          https://www.kitco.com/rss/news.xml
+          https://oilprice.com/rss/main
+          https://www.fxempire.com/api/v1/en/articles/rss/news
+          https://www.actionforex.com/feed/
+          https://www.ecb.europa.eu/rss/press.html
+        working-directory: scripts/news
