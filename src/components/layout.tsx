@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ChevronRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { useSettings } from "@/content/hooks";
+import type { NavItem } from "@/content/types";
 import { externalHref } from "@/lib/format";
 import { SmartLink, SocialIcon, socialLabels } from "./ui";
 
@@ -16,6 +17,55 @@ export function usePageMeta(title?: string, description?: string) {
 function isActive(href: string, location: string) {
   if (href.startsWith("/#")) return false;
   return href === "/" ? location === "/" : location === href || location.startsWith(`${href}/`);
+}
+
+const itemActive = (item: NavItem, location: string) =>
+  item.children?.length ? item.children.some((c) => isActive(c.href, location)) : isActive(item.href, location);
+
+/** Every link in the menu, flattened (used by the footer). */
+export const flatNav = (nav: NavItem[]) => nav.flatMap((i) => (i.children?.length ? i.children : [i]));
+
+/** A menu item with a small panel of sub-links. Opens on hover or click, closes on Escape. */
+function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [location] = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>();
+  useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative" onMouseEnter={() => { window.clearTimeout(timer.current); setOpen(true); }} onMouseLeave={() => { timer.current = window.setTimeout(() => setOpen(false), 150); }}>
+      <button aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}
+        className={`relative flex items-center gap-1 rounded-md px-3 py-2 text-[16px] font-medium transition-colors hover:text-navy ${active || open ? "text-navy" : "text-muted"}`}>
+        {item.label}<ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+        {active && <span className="absolute inset-x-3 -bottom-[23px] h-[3px] rounded-full bg-amber" />}
+      </button>
+      {open && (
+        <div className="absolute top-full left-1/2 z-50 w-[300px] -translate-x-1/2 pt-3">
+          <ul className="rounded-[var(--radius-panel)] border border-line bg-white p-2 shadow-[0_18px_40px_-18px_rgba(19,40,92,.35)]">
+            {item.children!.map((c) => (
+              <li key={c.href + c.label}>
+                <SmartLink href={c.href} onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 hover:bg-mist">
+                  <span className="block font-semibold text-navy">{c.label}</span>
+                  {c.description && <span className="block text-sm text-muted">{c.description}</span>}
+                </SmartLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function Header() {
@@ -42,12 +92,13 @@ export function Header() {
           <img src="/brand/logo-mark.png" alt="" width="52" height="52" className="h-11 w-11 rounded-full lg:h-[52px] lg:w-[52px]" />
           <span className="font-display text-[22px] font-bold tracking-tight text-navy lg:text-[26px]">{site.name}</span>
         </Link>
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-2 lg:flex" aria-label="Main">
           {ready && site.nav.map((item) => {
-            const active = isActive(item.href, location);
+            const active = itemActive(item, location);
+            if (item.children?.length) return <NavDropdown key={item.label} item={item} active={active} />;
             return (
               <SmartLink key={item.href + item.label} href={item.href} aria-current={active ? "page" : undefined}
-                className={`relative whitespace-nowrap rounded-md px-2.5 py-2 text-[16px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
+                className={`relative whitespace-nowrap rounded-md px-3 py-2 text-[16px] font-medium transition-colors hover:text-navy ${active ? "text-navy" : "text-muted"}`}>
                 {item.label}
                 {active && <span className="absolute inset-x-3 -bottom-[23px] h-[3px] rounded-full bg-amber" />}
               </SmartLink>
@@ -55,7 +106,7 @@ export function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <SmartLink href="/#mentorship" className="btn-navy hidden sm:inline-flex lg:hidden xl:inline-flex">Apply for mentorship</SmartLink>
+          <SmartLink href="/#mentorship" className="btn-navy hidden sm:inline-flex">Apply for mentorship</SmartLink>
           <button className="btn-ghost lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -64,7 +115,17 @@ export function Header() {
       {open && (
         <div id="mobile-nav" className="fixed inset-x-0 top-[68px] bottom-0 overflow-y-auto border-t border-line bg-white lg:hidden">
           <nav className="shell grid py-4" aria-label="Main">
-            {site.nav.map((item) => (
+            {site.nav.map((item) => item.children?.length ? (
+              <div key={item.label} className="border-b border-line py-4">
+                <p className="text-sm font-medium text-muted">{item.label}</p>
+                {item.children.map((c) => (
+                  <SmartLink key={c.href + c.label} href={c.href} onClick={() => setOpen(false)}
+                    className={`block py-2 font-display text-2xl font-semibold ${isActive(c.href, location) ? "text-navy" : "text-ink"}`}>
+                    {c.label}
+                  </SmartLink>
+                ))}
+              </div>
+            ) : (
               <SmartLink key={item.href + item.label} href={item.href} onClick={() => setOpen(false)}
                 className={`border-b border-line py-4 font-display text-2xl font-semibold ${isActive(item.href, location) ? "text-navy" : "text-ink"}`}>
                 {item.label}
@@ -109,7 +170,8 @@ export function Footer() {
         <div>
           <p className="font-semibold text-white">Explore</p>
           <ul className="mt-4 grid gap-2.5">
-            {site.nav.map((item) => <li key={item.href + item.label}><SmartLink href={item.href} className="hover:text-white">{item.label}</SmartLink></li>)}
+            {flatNav(site.nav).map((item) => <li key={item.href + item.label}><SmartLink href={item.href} className="hover:text-white">{item.label}</SmartLink></li>)}
+            {!flatNav(site.nav).some((i) => i.href === "/#mentorship") && <li><SmartLink href="/#mentorship" className="hover:text-white">Mentorship</SmartLink></li>}
           </ul>
         </div>
         <div>

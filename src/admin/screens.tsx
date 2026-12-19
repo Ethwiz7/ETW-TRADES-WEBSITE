@@ -375,8 +375,13 @@ export function SiteScreen() {
       fields={[
         { type: "text", key: "name", label: "Site name" },
         { type: "textarea", key: "description", label: "Description", hint: "Used by search engines and when links are shared." },
-        { type: "repeater", key: "nav", label: "Menu links", itemLabel: "Link", titleKey: "label", newItem: () => ({ label: "", href: "" }),
-          fields: [{ type: "text", key: "label", label: "Text" }, { type: "text", key: "href", label: "Link", hint: "/education, /#mentorship or a full web address." }] },
+        { type: "repeater", key: "nav", label: "Menu", hint: "Keep it to three or four items. Give an item sub-links to turn it into a small dropdown.", itemLabel: "Menu item", titleKey: "label", newItem: () => ({ label: "", href: "", children: [] }),
+          fields: [
+            { type: "text", key: "label", label: "Text" },
+            { type: "text", key: "href", label: "Link", hint: "/education, /#mentorship or a full web address. Not used when the item has sub-links." },
+            { type: "repeater", key: "children", label: "Sub-links (optional)", itemLabel: "Sub-link", titleKey: "label", newItem: () => ({ label: "", href: "", description: "" }),
+              fields: [{ type: "text", key: "label", label: "Text" }, { type: "text", key: "href", label: "Link" }, { type: "text", key: "description", label: "Short description" }] },
+          ] },
         { type: "textarea", key: "footerNote", label: "Footer line" },
         { type: "email", key: "contactEmail", label: "Contact email" },
         { type: "textarea", key: "riskWarning", label: "Risk warning", hint: "Shown at the bottom of every page." },

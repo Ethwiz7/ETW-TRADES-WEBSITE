@@ -58,13 +58,14 @@ export type Subscriber = Stored & { email: string; joinedAt: string };
 export type Application = Stored & { submittedAt?: string; program?: string; status?: string; [key: string]: unknown };
 
 export type Link = { label: string; href: string };
+export type NavItem = Link & { description?: string; children?: (Link & { description?: string })[] };
 export type TitleBody = { title: string; body: string };
 
 export type SiteSettings = {
   name: string;
   description: string;
   contactEmail: string;
-  nav: Link[];
+  nav: NavItem[];
   footerNote: string;
   riskWarning: string;
 };

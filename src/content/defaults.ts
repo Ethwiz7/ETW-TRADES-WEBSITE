@@ -13,11 +13,16 @@ export const defaults: SettingsMap = {
     contactEmail: "etwtrades@gmail.com",
     nav: [
       { label: "Home", href: "/" },
-      { label: "Education", href: "/education" },
-      { label: "Blog", href: "/blog" },
-      { label: "Brokers, prop firms & Journal", href: "/brokers" },
-      { label: "Mentorship", href: "/#mentorship" },
-      { label: "Books", href: "/#books" },
+      {
+        label: "Learn",
+        href: "/education",
+        children: [
+          { label: "Education", href: "/education", description: "Free lessons, videos and PDF guides" },
+          { label: "Blog", href: "/blog", description: "Market notes and articles from ETW" },
+          { label: "Books", href: "/#books", description: "In-depth eBooks from real trades" },
+        ],
+      },
+      { label: "Partners", href: "/brokers" },
     ],
     footerNote: "Built in Nairobi for traders everywhere.",
     riskWarning:
