@@ -51,6 +51,7 @@ test("parses Atom feeds", () => {
 test("scores headlines by whole-word topic matches", () => {
   assert.equal(importance("US CPI rises, Fed bets & US Dollar jump", defaults.keywords), 3);
   assert.equal(importance("Federal Reserve issues statement", ["Fed"]), 0);
+  assert.equal(importance("ECB holds interest rates, eyes rate cuts", ["interest rate", "rate cut"]), 2);
   assert.equal(importance("NZD/USD drifts", defaults.keywords), 0);
   assert.equal(hasSkipWord("Gold Price Forecast: XAU/USD", defaults.skipWords), true);
 });
@@ -78,6 +79,11 @@ test("always adds official releases and spaces topic stories through the day", (
   const later = chooseStories(ranked, { exists, lastTopicAt: new Date(now.getTime() - 2 * 3600_000), settings: defaults, now });
   assert.equal(later.length, 1);
   assert.equal(later[0].kind, "topic");
+
+  // A quiet weekend: the newest topic story is 20 hours old. The first run still adds it.
+  const quiet = rankStories([{ feed: { name: "FX", onlyKeywords: true, image: "" }, items: [{ title: "Gold ends the week higher", link: "https://x/g", published: new Date(now.getTime() - 20 * 3600_000), summary: "" }] }], defaults, now);
+  assert.equal(chooseStories(quiet, { exists: new Set(), lastTopicAt: null, settings: defaults, now }).length, 1);
+  assert.equal(chooseStories(quiet, { exists: new Set(), lastTopicAt: new Date(now.getTime() - 4 * 3600_000), settings: defaults, now }).length, 0);
 });
 
 test("reads the preview image and summary in any attribute order", () => {

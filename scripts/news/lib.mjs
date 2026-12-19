@@ -65,7 +65,8 @@ function parseDate(value) {
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const phrase = (word) => new RegExp(`(?<![A-Za-z0-9])${escape(word.trim())}(?![A-Za-z0-9])`, "i");
+/** Whole-word match that also accepts plurals ("rate cut" matches "rate cuts"). */
+const phrase = (word) => new RegExp(`(?<![A-Za-z0-9])${escape(word.trim())}(?:s|es)?(?![A-Za-z0-9])`, "i");
 
 /** How many of the important topics a headline mentions. */
 export function importance(title, keywords) {
@@ -119,7 +120,10 @@ export function chooseStories(ranked, { exists, lastTopicAt, settings, now = new
   const gap = (24 * 3600_000) / Math.max(1, Number(settings.dailyLimit) || 1);
   const due = !lastTopicAt || now.getTime() - lastTopicAt.getTime() >= gap * 0.9;
   if (due) {
-    const window = Math.max(gap, 3 * 3600_000);
+    // Look back to the last topic story (at least 3 hours, at most a day), so a
+    // quiet spell or the very first run still picks the best recent story.
+    const since = lastTopicAt ? now.getTime() - lastTopicAt.getTime() : 24 * 3600_000;
+    const window = Math.min(24 * 3600_000, Math.max(since, 3 * 3600_000));
     const topic = fresh.find((s) => s.kind === "topic" && now.getTime() - s.published.getTime() <= window);
     if (topic) chosen.push(topic);
   }
