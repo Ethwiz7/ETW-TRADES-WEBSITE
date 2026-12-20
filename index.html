@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#13285c" />
+    <meta name="application-name" content="ETW Trades" />
+    <meta name="apple-mobile-web-app-title" content="ETW Trades" />
     <title>ETW Trades</title>
     <meta name="description" content="Mentorship, free trading education and trading tools for traders building a process they can repeat." />
     <meta property="og:title" content="ETW Trades" />
@@ -18,9 +20,22 @@
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://res.cloudinary.com" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
-    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=3" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=3" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Tells Google the site's name and logo for search results. -->
+    <script type="application/ld+json">
+      [
+        { "@context": "https://schema.org", "@type": "WebSite", "name": "ETW Trades", "alternateName": ["ETW", "ethwiz"], "url": "%VITE_SITE_URL%/" },
+        {
+          "@context": "https://schema.org", "@type": "Organization", "name": "ETW Trades", "url": "%VITE_SITE_URL%/",
+          "logo": "%VITE_SITE_URL%/icon-512.png", "email": "etwtrades@gmail.com",
+          "sameAs": ["https://x.com/Etw_trades", "https://www.youtube.com/@ethwizg", "https://www.instagram.com/ethwiz7", "https://t.me/ethwiztrades"]
+        }
+      ]
+    </script>
   </head>
   <body>
     <div id="root"></div>
