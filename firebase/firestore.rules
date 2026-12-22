@@ -2,30 +2,40 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // The one /admin account, by its user ID (Firebase console → Authentication).
+    // Being signed in is not enough: anyone could register an account.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'IHJ0PQpHBhPawX2lhGucPRSmonD2';
+    }
+
     // ---- CMS section config, one doc per section ----
     // Collection: settings   Docs: homepage, ctas, socials, emails,
     // brokers (section header), mentorship, eduLibrary, propFirmCards, etc.
-    // Public visitors read the live site from here; only a signed-in
-    // /admin user (any authenticated user — matches the app's current
-    // single-admin auth model) can publish changes.
+    // Public visitors read the live site from here; only the /admin
+    // account can publish changes.
     match /settings/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // ---- CMS item collections, one doc per item ----
     // Brokers, education lessons and blog posts.
     match /brokers/{itemId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /lessons/{itemId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /posts/{itemId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /journalScreenshots/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ---- Newsletter signups ----
@@ -34,7 +44,7 @@ service cloud.firestore {
     // the admin panel's subscriber sync).
     match /newsletterSubscribers/{subId} {
       allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow read, update, delete: if isAdmin();
     }
 
     // ---- Mentorship applications ----
@@ -44,7 +54,7 @@ service cloud.firestore {
     // /admin, same pattern as newsletterSubscribers above).
     match /mentorshipApplications/{appId} {
       allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow read, update, delete: if isAdmin();
     }
 
     // ---- Everything else: closed by default ----
