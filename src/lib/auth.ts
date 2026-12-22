@@ -38,3 +38,10 @@ export async function signOut() {
   const [{ signOut: firebaseSignOut }, auth] = await Promise.all([import("firebase/auth"), getAuthInstance()]);
   await firebaseSignOut(auth);
 }
+
+/** Proof of the current sign-in, for the newsletter server. */
+export async function adminToken() {
+  const user = (await getAuthInstance()).currentUser;
+  if (!user) throw new Error("Sign in again, then retry.");
+  return user.getIdToken();
+}

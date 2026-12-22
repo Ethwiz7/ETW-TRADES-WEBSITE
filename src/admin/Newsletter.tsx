@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useContentMutations, useSettings } from "@/content/hooks";
-import type { NewsletterCampaign } from "@/content/types";
+import type { NewsletterCampaign, Subscriber } from "@/content/types";
+import { adminToken } from "@/lib/auth";
+import { listCollection, removeItem } from "@/lib/db";
+import { useSubscribers } from "./Inbox";
 
 type Status = {
   week: string; sendsAt: number; draft: boolean; status: "draft" | "ready" | "sending" | "sent"; paused: boolean; enabled: boolean;
@@ -28,6 +31,8 @@ export function NewsletterCampaignScreen() {
   });
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const { data: people } = useSubscribers();
   const week = s?.week;
   const savedNote = week && config.noteWeek === week ? config.note : "";
   useEffect(() => setNote(savedNote), [savedNote]);
@@ -40,6 +45,29 @@ export function NewsletterCampaignScreen() {
       toast.success(done);
     } catch (e) {
       toast.error(`Couldn't save: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendNow() {
+    setBusy(true);
+    try {
+      const list = await listCollection<Subscriber>("newsletterSubscribers");
+      const res = await fetch("https://api.etwiz.space/api/etwtrades/send-now", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${await adminToken()}` },
+        body: JSON.stringify({ subscribers: list.map((p) => ({ id: p._docId, email: p.email, joinedAt: p.joinedAt })) }),
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error);
+      // People who unsubscribed come off the site's own list too.
+      for (const id of out.remove ?? []) if (list.some((p) => p._docId === id)) await removeItem("newsletterSubscribers", { id, _docId: id });
+      toast.success(`Sent “${out.subject}” to ${out.sent} subscribers.${out.failed ? ` ${out.failed} failed.` : ""}`, { duration: 20_000 });
+      setAsking(false);
+      await refetch();
+    } catch (e) {
+      toast.error((e as Error).message, { duration: 20_000 });
     } finally {
       setBusy(false);
     }
@@ -68,6 +96,20 @@ export function NewsletterCampaignScreen() {
               <button className="btn-soft shrink-0" disabled={busy} onClick={() => save({ pausedWeek: s.week }, "Paused. This issue won't be sent.")}><Pause size={16} />Pause this issue</button>
             ))}
           </div>
+          {s.enabled && s.draft && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {asking ? (
+                <>
+                  <p className="text-ink">Send “{s.subject}” to {people?.length ?? "all"} subscribers now?</p>
+                  <button className="btn-navy btn-sm" disabled={busy} onClick={sendNow}><Send size={15} />{busy ? "Sending…" : "Yes, send it"}</button>
+                  <button className="btn-ghost btn-sm" disabled={busy} onClick={() => setAsking(false)}>Cancel</button>
+                </>
+              ) : (
+                <button className="btn-line btn-sm text-navy" disabled={busy} onClick={() => setAsking(true)}><Send size={15} />Send now instead</button>
+              )}
+              {s.last && <p className="text-sm text-muted">Last issue: {s.last.sent} sent on {when(s.last.at)}.</p>}
+            </div>
+          )}
           {s.problems.length > 0 && <p className="mt-3 text-sm text-muted">Market data notes: {s.problems.join("; ")}</p>}
 
           {!sent && (
