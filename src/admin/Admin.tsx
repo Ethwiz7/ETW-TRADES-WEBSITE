@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import {
-  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Radio, NotebookPen, Settings, Users, X,
+  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Radio, NotebookPen, Play, Settings, Users, X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { isFirebaseConfigured } from "@/lib/firebase";
@@ -29,6 +29,7 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Home page",
     items: [
       { path: "home", label: "Top & sections", icon: Home, tabs: [{ label: "Top & sections", screen: S.HeroScreen }] },
+      { path: "youtube", label: "YouTube channel", icon: Play, tabs: [{ label: "YouTube channel", screen: S.YoutubeScreen }] },
       { path: "mentorship", label: "Mentorship", icon: Users, tabs: [{ label: "Programs", screen: S.ProgramsScreen }, { label: "Heading & form", screen: S.MentorshipScreen }] },
       { path: "books", label: "Books", icon: BookOpen, tabs: [{ label: "Books", screen: S.BooksScreen }, { label: "Heading", screen: S.BooksHeadingScreen }] },
       { path: "community", label: "Telegram & newsletter", icon: MessageCircle, tabs: [{ label: "Telegram banner", screen: S.TelegramScreen }, { label: "Newsletter", screen: S.NewsletterScreen }] },

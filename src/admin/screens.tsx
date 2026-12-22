@@ -306,7 +306,7 @@ const titleBody = (titleLabel = "Title"): Field[] => [
   { type: "textarea", key: "body", label: "Text" },
 ];
 
-const sectionNames: Record<string, string> = { routes: "Where to start", books: "Books", mentorship: "Mentorship", telegram: "Telegram banner", newsletter: "Newsletter sign-up" };
+const sectionNames: Record<string, string> = { routes: "Where to start", youtube: "YouTube channel", books: "Books", mentorship: "Mentorship", telegram: "Telegram banner", newsletter: "Newsletter sign-up" };
 
 export function HeroScreen() {
   return (
@@ -341,6 +341,31 @@ export function HeroScreen() {
             { type: "select", key: "key", label: "Section", options: Object.entries(sectionNames).map(([value, label]) => ({ value, label })) },
             { type: "toggle", key: "enabled", label: "Show on the home page" },
           ] },
+      ]} />
+  );
+}
+
+export function YoutubeScreen() {
+  return (
+    <SettingsForm settingsKey="youtube" title="YouTube channel" viewUrl="/#youtube" description="The YouTube section on the home page. The first video shows large; visitors play any of them without leaving the site."
+      fields={[
+        { type: "repeater", key: "videos", label: "Videos, in order", hint: "Four or five looks best. Reorder with the arrows.", itemLabel: "Video", titleKey: "title", newItem: () => ({ title: "", url: "", length: "" }),
+          fields: [
+            { type: "url", key: "url", label: "YouTube link", hint: "The picture loads from YouTube by itself.", placeholder: "https://youtu.be/…", required: true },
+            { type: "text", key: "title", label: "Title", required: true },
+            { type: "text", key: "length", label: "Length", placeholder: "8:41" },
+          ] },
+        { type: "group", label: "Heading", fields: [
+          { type: "text", key: "title", label: "Heading" },
+          { type: "textarea", key: "subtitle", label: "Intro" },
+        ] },
+        { type: "group", label: "Channel", fields: [
+          { type: "text", key: "name", label: "Channel name" },
+          { type: "text", key: "handle", label: "Handle", placeholder: "@ethwizG" },
+          { type: "url", key: "url", label: "Channel link" },
+          { type: "text", key: "buttonLabel", label: "Button text" },
+          { type: "image", key: "avatar", label: "Channel photo", folder: "home", aspect: "square" },
+        ] },
       ]} />
   );
 }
