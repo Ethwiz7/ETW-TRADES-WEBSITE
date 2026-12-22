@@ -8,6 +8,12 @@ describe("withDefaults", () => {
     expect(merged.hero).toBe("Stored headline");
     expect(merged.sections).toEqual(defaults.homepage.sections);
   });
+  it("adds the YouTube section to home pages saved before it existed, and keeps it off once hidden", () => {
+    const old = [{ key: "routes", enabled: true }, { key: "books", enabled: false }] as const;
+    expect(withDefaults("homepage", { sections: [...old] }).sections).toEqual([old[0], { key: "youtube", enabled: true }, old[1]]);
+    const hidden = [{ key: "youtube", enabled: false }, ...old] as const;
+    expect(withDefaults("homepage", { sections: [...hidden] }).sections).toEqual(hidden);
+  });
   it("merges nested objects one level deep, so old documents keep working", () => {
     const merged = withDefaults("mentorship", { section: { title: "Old title" } } as never);
     expect(merged.section.title).toBe("Old title");

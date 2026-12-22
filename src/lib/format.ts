@@ -54,11 +54,15 @@ export function slugify(text: string) {
   return text.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-").slice(0, 80);
 }
 
+/** The 11-character video id in any YouTube URL, or null. */
+export function youtubeId(url: string | undefined) {
+  return url?.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/)?.[1] ?? null;
+}
+
 /** Turns any YouTube URL into an embeddable one, or returns null. */
 export function youtubeEmbed(url: string | undefined) {
-  if (!url) return null;
-  const match = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}` : null;
+  const id = youtubeId(url);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
 }
 
 export function externalHref(url: string | undefined) {

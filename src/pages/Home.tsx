@@ -5,12 +5,14 @@ import { useSettings } from "@/content/hooks";
 import type { HomeSectionKey } from "@/content/types";
 import { Hero } from "@/sections/Hero";
 import { Routes } from "@/sections/Routes";
+import { Youtube } from "@/sections/Youtube";
 import { Books } from "@/sections/Books";
 import { Mentorship } from "@/sections/Mentorship";
 import { Newsletter, Telegram } from "@/sections/Community";
 
 const registry: Record<HomeSectionKey, () => JSX.Element | null> = {
   routes: Routes,
+  youtube: Youtube,
   books: Books,
   mentorship: Mentorship,
   telegram: Telegram,

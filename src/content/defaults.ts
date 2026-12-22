@@ -47,6 +47,7 @@ export const defaults: SettingsMap = {
     ],
     sections: [
       { key: "routes", enabled: true },
+      { key: "youtube", enabled: true },
       { key: "books", enabled: true },
       { key: "mentorship", enabled: true },
       { key: "telegram", enabled: true },
@@ -146,6 +147,23 @@ export const defaults: SettingsMap = {
     buttonLabel: "Join the channel",
   },
 
+  youtube: {
+    title: "Watch and learn on YouTube",
+    subtitle: "ICT concepts, price action reviews and journaling walkthroughs, explained on real charts.",
+    name: "Ethereum Wizard Trading",
+    handle: "@ethwizG",
+    url: "https://www.youtube.com/@ethwizg",
+    avatar: "/brand/vincent.jpg",
+    buttonLabel: "Subscribe",
+    videos: [
+      { title: "How to Import and Auto-Sync Your Trades to ETW Journal (MT5, cTrader and Prop Firms)", url: "https://youtu.be/HPjAEPJFmWU", length: "8:41" },
+      { title: "Midnight Open", url: "https://youtu.be/8S8XabKeujw", length: "10:00" },
+      { title: "Fair Value Gaps", url: "https://youtu.be/7dDEGxOhIjA", length: "7:23" },
+      { title: "Order Blocks Mastery", url: "https://youtu.be/DK23Njw4iBY", length: "9:15" },
+      { title: "How to Create a Trading Playbook on ETW Journal", url: "https://youtu.be/QnrVNykxmUc", length: "9:17" },
+    ],
+  },
+
   newsletter: {
     title: "Get the weekly ETW notes",
     subtitle: "One email a week: what moved, what we traded and one lesson worth keeping.",
@@ -174,6 +192,14 @@ export const defaults: SettingsMap = {
   newsFeedStatus: { lastRun: "", added: 0, message: "" },
 };
 
+/** Home pages saved before the YouTube section existed don't list it. Show it
+    after "Where to start"; once saved from the admin, its place is kept. */
+function withYoutube(sections: SettingsMap["homepage"]["sections"]) {
+  if (sections.some((s) => s.key === "youtube")) return sections;
+  const at = sections.findIndex((s) => s.key === "routes") + 1;
+  return [...sections.slice(0, at), { key: "youtube" as const, enabled: true }, ...sections.slice(at)];
+}
+
 /** Fills in any field missing from a stored document with its default. */
 export function withDefaults<K extends keyof SettingsMap>(key: K, stored: Partial<SettingsMap[K]> | null | undefined): SettingsMap[K] {
   const base = defaults[key];
@@ -184,5 +210,6 @@ export function withDefaults<K extends keyof SettingsMap>(key: K, stored: Partia
     if (v === undefined || v === null) continue;
     merged[k] = b && typeof b === "object" && !Array.isArray(b) && typeof v === "object" && !Array.isArray(v) ? { ...b, ...v } : v;
   }
+  if (key === "homepage") merged.sections = withYoutube(merged.sections as SettingsMap["homepage"]["sections"]);
   return merged as SettingsMap[K];
 }

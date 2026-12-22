@@ -73,7 +73,7 @@ export type SiteSettings = {
   riskWarning: string;
 };
 
-export type HomeSectionKey = "routes" | "books" | "mentorship" | "telegram" | "newsletter";
+export type HomeSectionKey = "routes" | "youtube" | "books" | "mentorship" | "telegram" | "newsletter";
 
 export type HomepageSettings = {
   hero: string;
@@ -144,6 +144,8 @@ export type LibraryItem = { id: string; title: string; category: string; descrip
 export type LibrarySettings = { section: SectionHeader; items: LibraryItem[] };
 
 export type TelegramSettings = { title: string; subtitle: string; url: string; handle: string; buttonLabel: string };
+export type ChannelVideo = { title: string; url: string; length: string };
+export type YoutubeSettings = { title: string; subtitle: string; name: string; handle: string; url: string; avatar: string; buttonLabel: string; videos: ChannelVideo[] };
 export type NewsletterSettings = { title: string; subtitle: string; note: string; successMessage: string };
 export type PageCopy = { title: string; subtitle: string; categories: string[] };
 export type LegalPage = { slug: string; title: string; summary: string; updated: string; content: string };
@@ -163,6 +165,7 @@ export type SettingsMap = {
   propFirmCards: PropFirmSettings;
   eduLibrary: LibrarySettings;
   telegram: TelegramSettings;
+  youtube: YoutubeSettings;
   newsletter: NewsletterSettings;
   educationPage: PageCopy;
   blogPage: PageCopy;
