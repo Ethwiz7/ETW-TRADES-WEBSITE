@@ -147,6 +147,8 @@ export type TelegramSettings = { title: string; subtitle: string; url: string; h
 export type ChannelVideo = { title: string; url: string; length: string };
 export type YoutubeSettings = { title: string; subtitle: string; name: string; handle: string; url: string; avatar: string; buttonLabel: string; videos: ChannelVideo[] };
 export type NewsletterSettings = { title: string; subtitle: string; note: string; successMessage: string };
+/** Read by the newsletter server before every send. */
+export type NewsletterCampaign = { enabled: boolean; pausedWeek: string; note: string; noteWeek: string };
 export type PageCopy = { title: string; subtitle: string; categories: string[] };
 export type LegalPage = { slug: string; title: string; summary: string; updated: string; content: string };
 export type LegalSettings = { title: string; subtitle: string; pages: LegalPage[]; faq: { question: string; answer: string }[] };
@@ -167,6 +169,7 @@ export type SettingsMap = {
   telegram: TelegramSettings;
   youtube: YoutubeSettings;
   newsletter: NewsletterSettings;
+  newsletterCampaign: NewsletterCampaign;
   educationPage: PageCopy;
   blogPage: PageCopy;
   brokersPage: PageCopy;

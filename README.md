@@ -66,6 +66,10 @@ page shows when the job last ran and what it added.
 To hide a story, switch it to draft in Blog posts; deleting it would let the next run add
 it again while it is still in the source's feed. Tests: `npm test --prefix scripts/news`.
 
+## Weekly newsletter
+
+Written, previewed and sent by the ETW Journal backend (`src/etwTradesNews.js` there), from newsletter@ethwiz.it.com. The admin's **Content › Newsletter** page shows the next issue and can pause it. `.github/workflows/newsletter-subscribers.yml` keeps the subscriber list in step. Pictures are in `public/newsletter/`.
+
 ## Adding a field
 
 Admin forms are generated from field lists in `src/admin/screens.tsx`. To make something new editable, add its type to `src/content/types.ts`, give it a starting value in `defaults.ts`, show it on the page, and add one line to the right screen in `screens.tsx`.

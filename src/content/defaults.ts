@@ -171,6 +171,8 @@ export const defaults: SettingsMap = {
     successMessage: "You're subscribed. The next notes arrive this week.",
   },
 
+  newsletterCampaign: { enabled: true, pausedWeek: "", note: "", noteWeek: "" },
+
   educationPage: {
     title: "Free trading education",
     subtitle: "Lessons and videos on market structure, risk and execution, in the order we'd teach them.",

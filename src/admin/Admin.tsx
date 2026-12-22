@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import {
-  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Radio, NotebookPen, Play, Settings, Users, X,
+  BookOpen, ExternalLink, FileText, GraduationCap, Handshake, Home, Inbox, LayoutDashboard, Library, LogOut, Mail, Menu, MessageCircle, Newspaper, Radio, Send, NotebookPen, Play, Settings, Users, X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { isFirebaseConfigured } from "@/lib/firebase";
@@ -9,6 +9,7 @@ import { sendReset, signIn, signOut, watchAdmin, type AdminUser } from "@/lib/au
 import { useCollection } from "@/content/hooks";
 import { formatDate } from "@/lib/format";
 import * as S from "./screens";
+import { NewsletterCampaignScreen } from "./Newsletter";
 import { ApplicationsScreen, SubscribersScreen, useApplications, useSubscribers } from "./Inbox";
 
 type Tab = { label: string; screen: () => JSX.Element };
@@ -20,6 +21,7 @@ const groups: { label: string; items: Item[] }[] = [
     items: [
       { path: "posts", label: "Blog posts", icon: Newspaper, tabs: [{ label: "Posts", screen: S.PostsScreen }, { label: "Page heading", screen: S.BlogPageScreen }] },
       { path: "news", label: "Market news", icon: Radio, tabs: [{ label: "Market news", screen: S.MarketNewsScreen }] },
+      { path: "newsletter", label: "Newsletter", icon: Send, tabs: [{ label: "Newsletter", screen: NewsletterCampaignScreen }] },
       { path: "lessons", label: "Education", icon: GraduationCap, tabs: [{ label: "Lessons", screen: S.LessonsScreen }, { label: "PDF library", screen: S.LibraryScreen }, { label: "Page heading", screen: S.EducationPageScreen }, { label: "Library heading", screen: S.LibraryHeadingScreen }] },
       { path: "journal", label: "ETW Journal", icon: NotebookPen, tabs: [{ label: "Ad cards", screen: S.JournalCardsScreen }, { label: "Link & description", screen: S.JournalDetailsScreen }] },
       { path: "brokers", label: "Brokers & prop firms", icon: Handshake, tabs: [{ label: "Partners", screen: S.BrokersScreen }, { label: "Promotion cards", screen: S.CardsScreen }, { label: "Promotion firms", screen: S.FirmsScreen }, { label: "Page heading", screen: S.BrokersPageScreen }, { label: "Promotions heading", screen: S.PromotionsSectionScreen }] },

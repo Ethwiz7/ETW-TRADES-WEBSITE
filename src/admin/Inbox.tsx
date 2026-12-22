@@ -142,7 +142,7 @@ export function SubscribersScreen() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-display text-[2.4rem] font-semibold text-navy">Subscribers</h1>
-          <p className="mt-1 text-muted"><span className="num font-semibold text-ink">{data.length}</span> people on the newsletter list. Export the list to import into your email tool.</p>
+          <p className="mt-1 text-muted"><span className="num font-semibold text-ink">{data.length}</span> people on the newsletter list. They get the weekly newsletter by themselves.</p>
         </div>
         <button className="btn-line text-navy" disabled={!data.length} onClick={() => downloadCsv(`etw-subscribers-${new Date().toISOString().slice(0, 10)}.csv`, data.map(({ email, joinedAt }) => ({ email, joinedAt })))}><Download size={16} />Export CSV</button>
       </div>
