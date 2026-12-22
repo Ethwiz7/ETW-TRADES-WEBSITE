@@ -1,0 +1,45 @@
+# Keeps the newsletter server's list the same as the site's: new sign-ups are
+# added and people who unsubscribed are removed. Runs daily, and twice on
+# Monday before the issue goes out at 9:00 in Nairobi (06:00 UTC).
+name: Newsletter subscribers
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+    - cron: "11,41 4 * * 1"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/newsletter-subscribers.yml", "scripts/news/subscribers.mjs"]
+
+permissions:
+  contents: read
+  id-token: write # lets GitHub sign the request, so no password is needed
+  actions: write # keep-alive step below
+
+concurrency:
+  group: newsletter-subscribers
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/news/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/news
+      - run: node subscribers.mjs
+        working-directory: scripts/news
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        run: gh workflow enable newsletter-subscribers.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
