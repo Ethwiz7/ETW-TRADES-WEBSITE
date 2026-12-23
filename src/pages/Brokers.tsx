@@ -4,7 +4,7 @@ import { PageHero, PageShell, usePageMeta } from "@/components/layout";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { externalHref } from "@/lib/format";
-import { img } from "@/lib/image";
+import { downloadUrl, img } from "@/lib/image";
 import { JOURNAL_ID, type Broker, type Firm, type PromoCard } from "@/content/types";
 import { Filters } from "./Education";
 
@@ -191,7 +191,7 @@ function Lightbox({ card, link, onClose }: { card: PromoCard; link: string; onCl
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-white">{card.title}</p>
           <div className="flex gap-2">
-            <a href={card.imageUrl} download target="_blank" rel="noopener noreferrer" className="btn-line text-white"><Download size={16} />Download</a>
+            <a href={downloadUrl(card.imageUrl, card.title)} download className="btn-line text-white"><Download size={16} />Download</a>
             {link && <a href={externalHref(link)} target="_blank" rel="noopener noreferrer sponsored" className="btn-amber">Claim offer</a>}
             <button onClick={onClose} className="btn-line text-white" aria-label="Close preview"><X size={18} /></button>
           </div>

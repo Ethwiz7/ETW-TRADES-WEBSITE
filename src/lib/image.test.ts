@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { img } from "./image";
+import { downloadUrl, img } from "./image";
 import { safeHtml } from "./format";
 
 const raw = "https://res.cloudinary.com/yy4rtegv/image/upload/v1787431840/etw-trades/education/bz11.png";
@@ -12,6 +12,16 @@ describe("img", () => {
     expect(img("/brand/logo-mark.png", 64)).toBe("/brand/logo-mark.png");
     const done = img(raw, 640);
     expect(img(done, 1200)).toBe(done);
+  });
+});
+
+describe("downloadUrl", () => {
+  it("asks Cloudinary to send the original as a named download", () => {
+    expect(downloadUrl(raw, "BROKER & PROP FIRMS AUTOSYNC/CONNECTION")).toBe("https://res.cloudinary.com/yy4rtegv/image/upload/fl_attachment:broker-prop-firms-autosync-connection/v1787431840/etw-trades/education/bz11.png");
+    expect(downloadUrl(raw)).toContain("fl_attachment:etw-trades/");
+  });
+  it("leaves other hosts alone", () => {
+    expect(downloadUrl("/brand/logo-mark.png", "Logo")).toBe("/brand/logo-mark.png");
   });
 });
 
