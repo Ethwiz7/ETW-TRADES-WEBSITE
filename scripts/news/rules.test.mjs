@@ -22,7 +22,8 @@ test("publishes only a changed file over a version from this repository", () => 
   assert.equal(decide({ ...c, changed: false }), "differs");
   assert.equal(decide({ ...c, live: "edited in the console" }), "differs");
   assert.equal(decide({ ...c, live: "edited in the console", force: true }), "publish");
-  assert.equal(decide({ ...c, live: "v2\r\n" }), "same");
+  assert.equal(decide({ ...c, live: "// another comment\r\n  v2\r\n" }), "same");
+  assert.equal(decide({ ...c, live: "v2 'https://a.b'", repo: "v2 'https://a.c'" }), "differs");
 });
 
 const file = (o = {}) => { const s = { live: "old", ...o }; return { s, f: { name: "F", repo: FS, history: [FS, "old"], changed: true, read: async () => s.live, publish: async (_, t) => { if (o.fail) throw new Error("Compilation error"); s.live = t; }, ...o.f } }; };
