@@ -1,0 +1,49 @@
+# Publishes firebase/*.rules after a change to them reaches main.
+# It never replaces rules that were edited in the Firebase console: the run
+# fails instead and nothing changes. See firebase/README.md.
+name: Firebase rules
+
+on:
+  push:
+    branches: [main]
+    paths: ["firebase/*.rules", "scripts/news/rules.mjs", ".github/workflows/firebase-rules.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the GitHub rules, replacing whatever is live (off = only compare)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-rules
+  cancel-in-progress: false
+
+jobs:
+  rules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # earlier versions tell our own rules from console edits
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/news/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/news
+      - run: node --test rules.test.mjs
+        working-directory: scripts/news
+      - run: node rules.mjs
+        working-directory: scripts/news
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          PUBLISH: ${{ inputs.publish }}
