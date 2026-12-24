@@ -1,0 +1,39 @@
+# Applies content/lessons/*.json to the lessons on the site once they reach main.
+# Uses the same FIREBASE_SERVICE_ACCOUNT secret as the market news.
+name: Lesson updates
+
+on:
+  push:
+    branches: [main]
+    paths: ["content/lessons/*.json"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lesson-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/news/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/news
+      - run: node --test lessons.test.mjs
+        working-directory: scripts/news
+      - run: node lessons.mjs
+        working-directory: scripts/news
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

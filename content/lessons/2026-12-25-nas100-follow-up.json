@@ -1,0 +1,15 @@
+{
+  "id": "1798061921122",
+  "titleIncludes": "NAS100 breakdown",
+  "image": "/lessons/nas100-one-gap.webp",
+  "files": ["/lessons/nas100-one-gap.webp", "/lessons/nas100-24-dec-2026.mp4", "/lessons/nas100-24-dec-2026.jpg"],
+  "skipIfIncludes": "/lessons/nas100-24-dec-2026.mp4",
+  "insertBefore": "<h2>Checklist for your own charts</h2>",
+  "html": [
+    "<h2>The next day: the same idea again</h2>",
+    "<p>On Thursday 24 December, NAS100 gave a second example. This one-minute clip shows how a 1-hour gap can hold price before it goes for the highs above.</p>",
+    "<video src=\"/lessons/nas100-24-dec-2026.mp4\" poster=\"/lessons/nas100-24-dec-2026.jpg\" title=\"NAS100 on 24 December 2026: entering from a 1-hour fair value gap\" controls playsinline></video>",
+    "<ol><li><p><strong>Mark the highs first.</strong> Equal highs sat near 28,012, with an older high near 28,075. That is the liquidity price was chasing.</p></li><li><p><strong>Wait for the retracement.</strong> Price came back into the 1-hour bullish gap, roughly 27,802 to 27,882.</p></li><li><p><strong>Watch the 50% level.</strong> Two candles traded into the gap, but their bodies closed above consequent encroachment, near 27,842. That is the sign the gap may hold.</p></li><li><p><strong>Enter towards the equal highs.</strong> The entry on the chart is near 27,875. You don't need to go down to the 15-minute chart for this one.</p></li><li><p><strong>Stop just outside the gap,</strong> near 27,781, aiming for 1R or 2R. 1R is near 27,970 and 2R near 28,065.</p></li></ol>",
+    "<p><strong>What is different from the first trade:</strong> the gap is smaller, so the stop can sit outside it. On 23 December the gap was too large for that, and the stop went below the order block instead.</p>"
+  ]
+}

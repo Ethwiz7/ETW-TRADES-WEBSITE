@@ -29,6 +29,15 @@ export function safeHtml(html: string | undefined): string {
   doc.querySelectorAll("iframe").forEach((f) => {
     if (!/^https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\//.test(f.getAttribute("src") ?? "")) f.remove();
   });
+  // Clips kept on this site or on Cloudinary. They never start by themselves.
+  doc.querySelectorAll("video").forEach((v) => {
+    if (!/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/.test(v.getAttribute("src") ?? "")) return v.remove();
+    v.removeAttribute("autoplay");
+    v.removeAttribute("loop");
+    v.setAttribute("controls", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("preload", v.hasAttribute("poster") ? "none" : "metadata");
+  });
   return doc.body.innerHTML;
 }
 
