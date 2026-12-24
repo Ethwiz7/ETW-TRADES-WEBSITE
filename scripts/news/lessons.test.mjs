@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { filesLive, plan } from "./lessons.mjs";
+
+const u = { titleIncludes: "NAS100", skipIfIncludes: "/clip.mp4", insertBefore: "<h2>Next</h2>", html: ["<p>new</p>", '<video src="/clip.mp4"></video>'], image: "/a.webp" };
+const lesson = { title: "nas100 breakdown", content: "<p>mine</p><h2>Next</h2><p>end</p>", image: "old" };
+
+test("adds the passage in place and keeps the rest", () => {
+  const p = plan(lesson, u);
+  assert.equal(p.content, '<p>mine</p><p>new</p><video src="/clip.mp4"></video><h2>Next</h2><p>end</p>');
+  assert.deepEqual(Object.keys(p).sort(), ["content", "image"]);
+  assert.deepEqual(plan({ ...lesson, ...p, image: "changed in the admin" }, u), {});
+});
+test("stops rather than guess", () => {
+  assert.throws(() => plan(undefined, u), /not found/);
+  assert.throws(() => plan({ ...lesson, title: "Order blocks" }, u), /another title/);
+  assert.throws(() => plan({ ...lesson, content: "<p>rewritten</p>" }, u), /exactly once/);
+});
+test("a page served in place of a missing file does not count as live", async () => {
+  const get = (type) => async () => ({ headers: new Headers({ "content-type": type }) });
+  assert.equal(await filesLive("", ["/a"], { tries: 1, get: get("text/html") }), false);
+  assert.equal(await filesLive("", ["/a"], { tries: 1, get: get("video/mp4") }), true);
+});

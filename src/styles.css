@@ -72,6 +72,7 @@
   .prose-etw blockquote { @apply border-l-4 border-amber bg-amber/8 py-3 pr-4 pl-5; border-radius: 0 10px 10px 0; }
   .prose-etw img { @apply my-2 h-auto w-full rounded-[var(--radius-media)] border border-line bg-mist; }
   .prose-etw iframe { @apply aspect-video w-full rounded-[var(--radius-media)]; }
+  .prose-etw video { @apply mx-auto my-6 block h-auto w-full max-w-[460px] rounded-[var(--radius-media)] bg-navy-deep; }
   .prose-etw code { @apply rounded bg-ink/6 px-1.5 py-0.5 text-[.9em]; }
   .prose-etw hr { @apply my-10 border-line; }
   .prose-etw strong { @apply font-semibold; color: #2b2f38; }

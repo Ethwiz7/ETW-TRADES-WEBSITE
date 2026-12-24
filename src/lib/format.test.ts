@@ -18,6 +18,18 @@ describe("safeHtml", () => {
   });
 });
 
+describe("safeHtml clips", () => {
+  it("keeps the site's own clips, with controls and no autoplay", () => {
+    const out = safeHtml('<video src="/lessons/a.mp4" poster="/lessons/a.jpg" autoplay loop onplay="x()"></video>');
+    expect(out).toContain('src="/lessons/a.mp4"');
+    expect(out).toMatch(/controls/);
+    expect(out).not.toMatch(/autoplay|loop|onplay/);
+  });
+  it("drops clips from other sites", () => {
+    for (const src of ["https://evil.example/a.mp4", "//evil.example/a.mp4"]) expect(safeHtml(`<video src="${src}"></video>`)).not.toContain("video");
+  });
+});
+
 describe("helpers", () => {
   it("works out reading time, never below a minute", () => {
     expect(readingMinutes("")).toBe(1);

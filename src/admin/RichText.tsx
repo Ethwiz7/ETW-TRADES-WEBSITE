@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { EditorContent, Node, mergeAttributes, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Minus, Quote, Redo2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/upload";
+
+/** Keeps a clip that is already in the text; without this the editor would drop it on save. */
+const Clip = Node.create({
+  name: "clip",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({ src: { default: null }, poster: { default: null }, title: { default: null } }),
+  parseHTML: () => [{ tag: "video[src]" }],
+  renderHTML: ({ HTMLAttributes }) => ["video", mergeAttributes(HTMLAttributes, { controls: "", playsinline: "", preload: "metadata" })],
+});
 
 export function RichText({ value, onChange, id }: { value: string; onChange: (html: string) => void; id: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -14,6 +25,7 @@ export function RichText({ value, onChange, id }: { value: string; onChange: (ht
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
       Image,
+      Clip,
       Placeholder.configure({ placeholder: "Start writing. Use the toolbar for headings, links, lists and images." }),
     ],
     content: value || "",
