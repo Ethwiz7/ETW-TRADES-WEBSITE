@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filesLive, plan } from "./lessons.mjs";
+import { filesLive, newLesson, plan } from "./lessons.mjs";
 
 const u = { titleIncludes: "NAS100", skipIfIncludes: "/clip.mp4", insertBefore: "<h2>Next</h2>", html: ["<p>new</p>", '<video src="/clip.mp4"></video>'], image: "/a.webp" };
 const lesson = { title: "nas100 breakdown", content: "<p>mine</p><h2>Next</h2><p>end</p>", image: "old" };
@@ -20,4 +20,10 @@ test("a page served in place of a missing file does not count as live", async ()
   const get = (type) => async () => ({ headers: new Headers({ "content-type": type }) });
   assert.equal(await filesLive("", ["/a"], { tries: 1, get: get("text/html") }), false);
   assert.equal(await filesLive("", ["/a"], { tries: 1, get: get("video/mp4") }), true);
+});
+test("a new lesson sits before its neighbour and in the same topic", () => {
+  const c = { id: "17", lesson: { title: "New", category: "x", status: "published" }, html: ["<p>one two</p>", "<p>three</p>"] };
+  assert.deepEqual(newLesson(c, { order: 3, category: "Fractal model" }), { id: 17, title: "New", category: "Fractal model", status: "published", content: "<p>one two</p><p>three</p>", minutes: 1, order: 2.5 });
+  assert.equal("order" in newLesson(c, undefined), false);
+  assert.equal(newLesson(c, undefined).category, "x");
 });
