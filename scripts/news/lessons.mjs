@@ -28,6 +28,16 @@ export function newLesson(u, neighbour) {
   };
 }
 
+/** New card pictures: the change for each lesson, plus what was there before. Throws rather than guess. */
+export function planPictures(u, lessons) {
+  return u.pictures.map((p) => {
+    const l = lessons[p.id];
+    if (!l) throw new Error(`lesson ${p.id} was not found`);
+    if (!String(l.title).toLowerCase().includes(p.titleIncludes.toLowerCase())) throw new Error(`lesson ${p.id} has another title`);
+    return { id: p.id, image: p.image, before: l.image ?? "" };
+  });
+}
+
 /** Waits until the new files are on the site, so the lesson never points at nothing. */
 export async function filesLive(site, files, { tries = 40, wait = 15000, get = fetch } = {}) {
   for (let i = 0; i < tries; i++) {
@@ -48,6 +58,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL("../../content/lessons/", import.meta.url);
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     const u = JSON.parse(readFileSync(new URL(name, dir), "utf8"));
+    if (u.pictures) {
+      // Done once, so a picture changed later in the admin stays. The old ones are kept in the mark.
+      const mark = db.collection("lessonUpdates").doc(u.id);
+      if ((await mark.get()).exists) { console.log(`${name}: already in place.`); continue; }
+      if (!(await filesLive("https://ethwiz.it.com", u.pictures.map((p) => p.image)))) throw new Error(`${name}: the new files are not on the site yet. Nothing was changed.`);
+      const refs = u.pictures.map((p) => db.collection("lessons").doc(p.id));
+      const done = await db.runTransaction(async (t) => {
+        const docs = await t.getAll(...refs);
+        const changes = planPictures(u, Object.fromEntries(docs.map((d) => [d.id, d.data()])));
+        changes.forEach((c, i) => t.update(refs[i], { image: c.image }));
+        t.create(mark, { addedAt: Date.now(), before: Object.fromEntries(changes.map((c) => [c.id, c.before])) });
+        return changes.length;
+      });
+      console.log(`${name}: ${done} card pictures changed.`);
+      continue;
+    }
     const ref = db.collection("lessons").doc(u.id);
     if (u.create) {
       const mark = db.collection("lessonUpdates").doc(u.id);

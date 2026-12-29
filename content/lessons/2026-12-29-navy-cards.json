@@ -1,0 +1,115 @@
+{
+  "id": "navy-cards-2026-12-29",
+  "pictures": [
+    {
+      "id": "1787431631839",
+      "titleIncludes": "HUGE FAIR VALUE",
+      "image": "/lessons/card-huge-fvg.webp"
+    },
+    {
+      "id": "1787433583478",
+      "titleIncludes": "BEARISH FVG",
+      "image": "/lessons/card-bearish-fvg.webp"
+    },
+    {
+      "id": "1787435321367",
+      "titleIncludes": "BULLISH FVG",
+      "image": "/lessons/card-bullish-fvg.webp"
+    },
+    {
+      "id": "1787437440117",
+      "titleIncludes": "ORDER BLOCKS",
+      "image": "/lessons/card-order-blocks.webp"
+    },
+    {
+      "id": "1787438087613",
+      "titleIncludes": "IFVG",
+      "image": "/lessons/card-ifvg.webp"
+    },
+    {
+      "id": "1787440595430",
+      "titleIncludes": "BREAKERS",
+      "image": "/lessons/card-breakers.webp"
+    },
+    {
+      "id": "1787440902893",
+      "titleIncludes": "LIQUIDITY",
+      "image": "/lessons/card-liquidity.webp"
+    },
+    {
+      "id": "1787441397703",
+      "titleIncludes": "SMT",
+      "image": "/lessons/card-smt.webp"
+    },
+    {
+      "id": "1787442076644",
+      "titleIncludes": "LIQUIDITY POOLS",
+      "image": "/lessons/card-liquidity-pools.webp"
+    },
+    {
+      "id": "1787442484668",
+      "titleIncludes": "LIQUIDITY SWEEPS",
+      "image": "/lessons/card-liquidity-sweeps.webp"
+    },
+    {
+      "id": "1787487992743",
+      "titleIncludes": "DAILY BIAS",
+      "image": "/lessons/card-daily-bias.webp"
+    },
+    {
+      "id": "1787489640758",
+      "titleIncludes": "ICT MACROS",
+      "image": "/lessons/card-ict-macros.webp"
+    },
+    {
+      "id": "1787963300380",
+      "titleIncludes": "AMD",
+      "image": "/lessons/card-amd.webp"
+    },
+    {
+      "id": "1787964620937",
+      "titleIncludes": "LONDON SESSION",
+      "image": "/lessons/card-nq-london.webp"
+    },
+    {
+      "id": "1788818956054",
+      "titleIncludes": "SWING FAILURE",
+      "image": "/lessons/card-swing-failure.webp"
+    },
+    {
+      "id": "1789213036938",
+      "titleIncludes": "INTERNAL RANGE",
+      "image": "/lessons/card-internal-to-external.webp"
+    },
+    {
+      "id": "1789423348449",
+      "titleIncludes": "STOP LOSS",
+      "image": "/lessons/card-stop-loss.webp"
+    },
+    {
+      "id": "1789589859262",
+      "titleIncludes": "FOMC",
+      "image": "/lessons/card-fomc-16-sep.webp"
+    },
+    {
+      "id": "1789677954690",
+      "titleIncludes": "TIME DISTORTION",
+      "image": "/lessons/card-time-distortion.webp"
+    },
+    {
+      "id": "1791267898746",
+      "titleIncludes": "MIDNIGHT OPEN",
+      "image": "/lessons/card-midnight-open.webp"
+    },
+    {
+      "id": "1797715715788",
+      "titleIncludes": "FACTS & SECRETS",
+      "image": "/lessons/card-irl-to-erl.webp"
+    },
+    {
+      "id": "1798061921122",
+      "titleIncludes": "NAS100 breakdown",
+      "image": "/lessons/card-nas100-23-dec.webp"
+    }
+  ]
+}

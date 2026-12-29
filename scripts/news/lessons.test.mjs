@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filesLive, newLesson, plan } from "./lessons.mjs";
+import { filesLive, newLesson, plan, planPictures } from "./lessons.mjs";
 
 const u = { titleIncludes: "NAS100", skipIfIncludes: "/clip.mp4", insertBefore: "<h2>Next</h2>", html: ["<p>new</p>", '<video src="/clip.mp4"></video>'], image: "/a.webp" };
 const lesson = { title: "nas100 breakdown", content: "<p>mine</p><h2>Next</h2><p>end</p>", image: "old" };
@@ -26,4 +26,10 @@ test("a new lesson sits before its neighbour and in the same topic", () => {
   assert.deepEqual(newLesson(c, { order: 3, category: "Fractal model" }), { id: 17, title: "New", category: "Fractal model", status: "published", content: "<p>one two</p><p>three</p>", minutes: 1, order: 2.5 });
   assert.equal("order" in newLesson(c, undefined), false);
   assert.equal(newLesson(c, undefined).category, "x");
+});
+test("card pictures: keeps the old one, stops on a wrong or missing lesson", () => {
+  const c = { pictures: [{ id: "1", titleIncludes: "fvg", image: "/n.webp" }] };
+  assert.deepEqual(planPictures(c, { 1: { title: "BULLISH FVG", image: "old" } }), [{ id: "1", image: "/n.webp", before: "old" }]);
+  assert.throws(() => planPictures(c, { 1: { title: "AMD" } }), /another title/);
+  assert.throws(() => planPictures(c, {}), /not found/);
 });
