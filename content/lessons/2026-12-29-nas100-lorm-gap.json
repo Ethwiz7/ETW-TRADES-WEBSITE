@@ -1,0 +1,39 @@
+{
+  "create": true,
+  "id": "1798572900000",
+  "after": "1798061921122",
+  "lesson": {
+    "title": "NAS100: price came back to the London gap, then dropped 147 points",
+    "description": "A failed high, the first LORM fair value gap and the midnight open at the same price. See the chart before and after, and why waiting five hours gave the better entry.",
+    "type": "Article",
+    "category": "Fractal model",
+    "status": "published",
+    "image": "/lessons/nas100-29-dec-back-to-the-gap.webp"
+  },
+  "files": [
+    "/lessons/nas100-29-dec-back-to-the-gap.webp",
+    "/lessons/nas100-29-dec-before.webp",
+    "/lessons/nas100-29-dec-after.webp"
+  ],
+  "html": [
+    "<p>This is NAS100 on the 15-minute chart, Tuesday 29 December 2026. The first picture was taken at about 5:30 in the morning, New York time. The second is from just before 1 pm the same day. All times below are New York time. Add eight hours for Nairobi.</p>",
+    "<h2>Before: the gap is left behind</h2>",
+    "<img src=\"/lessons/nas100-29-dec-before.webp\" alt=\"NAS100 15-minute chart before the return: swing failure at 28,018, the London gap from 27,925 to 27,972, and the Asia low broken\">",
+    "<p>Four things were already on the chart by 5:30 am.</p>",
+    "<ol><li><p><strong>The high failed (SFP).</strong> SFP means swing failure pattern. The old high was 28,018, made the evening before. At 2:15 am a candle pushed up to 28,023 and closed back under it at 28,014. Price went above the high, found no follow-through and came back. That was the first hint that the next move could be down.</p></li><li><p><strong>The midnight open was 27,972.</strong> This is the price at 12:00 am New York, drawn as the dashed line. Below it, sellers have the better side of the day.</p></li><li><p><strong>The first LORM gap formed.</strong> LORM is the London Opening Range Macro. The first fair value gap it gave us came from the 4:00 am candle, which fell 66 points from open to close. It left a gap from 27,972 down to 27,925. The top of that gap sat right on the midnight open, so two reasons to sell were at the same price.</p></li><li><p><strong>The Asia low broke.</strong> Asia's low was 27,892. The 4:30 am candle closed under it. Price had taken the high, failed, and was now closing below the other side of the range.</p></li></ol>",
+    "<p>So the idea was to sell. But look where price is in that first picture: 27,882, already 90 points under the top of the gap. Selling there means a wide stop and a poor entry. The better plan was to wait for price to come back to the gap.</p>",
+    "<h2>After: it came back, then dropped</h2>",
+    "<img src=\"/lessons/nas100-29-dec-after.webp\" alt=\"NAS100 15-minute chart after the return: price trades back into the London gap at the New York open and then falls to the sellside low\">",
+    "<ul><li><p><strong>7:00 am.</strong> Price made a low at 27,827. Stops from late buyers now sat under it. That is the line marked Sellside, and it became the target.</p></li><li><p><strong>9:30 am.</strong> New York opened and one candle ran all the way back into the gap. It reached 27,973, about one point over the top, and closed inside at 27,941. The gap had waited more than five hours.</p></li><li><p><strong>10:30 am.</strong> A second push got to 27,968 and could not pass the first one.</p></li><li><p><strong>12:00 pm.</strong> Price was at 27,826, just under the sellside low. That is 147 points from the top of the bounce.</p></li></ul>",
+    "<p>It kept going after the picture was taken. By 2:15 pm it had traded at 27,724.</p>",
+    "<h2>Where the trade was</h2>",
+    "<p>The red dashed line in the middle of the gap is its 50% level, near 27,949. Here is what a sell from there looked like, with the target at the 7:00 am low.</p>",
+    "<ul><li><p><strong>Stop at 27,982,</strong> ten points above the gap: 33 points of risk for 122 points, about 3.6R.</p></li><li><p><strong>Stop at 28,026,</strong> above the failed high: 77 points of risk for the same 122, about 1.6R. Safer, but it pays less.</p></li><li><p><strong>Stop exactly on the top of the gap:</strong> stopped out by about one point, before the move you were waiting for. Leave some room.</p></li></ul>",
+    "<h2>What would have made it wrong</h2>",
+    "<p>The 9:30 am candle climbed fast, and it is easy to get scared by that. The thing to watch was the close. Wicks went through the gap, but no 15-minute candle closed above 27,972. A close above it would mean the gap was not holding, and the sell idea was finished.</p>",
+    "<h2>Checklist for your own charts</h2>",
+    "<ol><li><p>Did price take a high or low and close back inside?</p></li><li><p>Did the LORM leave a gap in the new direction?</p></li><li><p>Does the gap line up with something else, like the midnight open?</p></li><li><p>Has price come back to the gap, or are you chasing it?</p></li><li><p>Is there a clear low or high to aim for, and is your stop outside the gap with some room?</p></li></ol>",
+    "<p>If number four is a no, wait. Some days price never comes back, and then there is no trade. One good example is not proof either, so go back through your own charts and count how often it works before you put money on it.</p>",
+    "<p><em>Prices were checked against OANDA's NAS100 feed. Your broker may show a point or two of difference. This lesson is for education and is not a signal.</em></p>"
+  ]
+}

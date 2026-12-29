@@ -2,6 +2,8 @@
 // Run by .github/workflows/lesson-updates.yml. Each file is one update: it adds a
 // passage to a lesson that already exists and can change its card picture. Edits
 // made in the admin are kept: only the new passage and the picture are touched.
+// A file with "create": true adds a whole new lesson once. It is never written again,
+// so later edits in the admin stay.
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +15,17 @@ export function plan(lesson, u) {
   const parts = String(lesson.content).split(u.insertBefore);
   if (parts.length !== 2) throw new Error("the place to add the passage was not found exactly once");
   return { content: parts[0] + u.html.join("") + u.insertBefore + parts[1], ...(u.image ? { image: u.image } : {}) };
+}
+
+/** A new lesson, placed just before the lesson named in `after` and in the same topic. */
+export function newLesson(u, neighbour) {
+  const content = u.html.join("");
+  const words = content.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  return {
+    id: Number(u.id), ...u.lesson, content, minutes: Math.max(1, Math.round(words / 220)),
+    ...(neighbour?.category ? { category: neighbour.category } : {}),
+    ...(typeof neighbour?.order === "number" ? { order: neighbour.order - 0.5 } : {}),
+  };
 }
 
 /** Waits until the new files are on the site, so the lesson never points at nothing. */
@@ -36,6 +49,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     const u = JSON.parse(readFileSync(new URL(name, dir), "utf8"));
     const ref = db.collection("lessons").doc(u.id);
+    if (u.create) {
+      const mark = db.collection("lessonUpdates").doc(u.id);
+      if ((await ref.get()).exists || (await mark.get()).exists) { console.log(`${name}: already in place.`); continue; }
+      if (!(await filesLive("https://ethwiz.it.com", u.files))) throw new Error(`${name}: the new files are not on the site yet. Nothing was changed.`);
+      const near = (await db.collection("lessons").doc(u.after).get()).data();
+      // create() fails rather than overwrite; the mark stops a lesson deleted in the admin from coming back.
+      const b = db.batch(); b.create(ref, newLesson(u, near)); b.set(mark, { addedAt: Date.now() }); await b.commit();
+      console.log(`${name}: new lesson added.`);
+      continue;
+    }
     if (!Object.keys(plan((await ref.get()).data(), u)).length) { console.log(`${name}: already in place.`); continue; }
     if (!(await filesLive("https://ethwiz.it.com", u.files))) throw new Error(`${name}: the new files are not on the site yet. Nothing was changed.`);
     // Read again inside a transaction: someone may be editing the lesson in the admin.
