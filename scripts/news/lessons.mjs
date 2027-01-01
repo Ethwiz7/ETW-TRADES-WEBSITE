@@ -4,6 +4,7 @@
 // made in the admin are kept: only the new passage and the picture are touched.
 // A file with "create": true adds a whole new lesson once. It is never written again,
 // so later edits in the admin stay.
+// A file with "partner" adds a broker or prop firm to the Partners page, once, in the same way.
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +28,9 @@ export function newLesson(u, neighbour) {
     ...(typeof neighbour?.order === "number" ? { order: neighbour.order - 0.5 } : {}),
   };
 }
+
+/** True when the partner is already listed, whoever added it. */
+export const hasPartner = (list, p) => list.some((b) => String(b.id) === String(p.id) || b.url === p.url || String(b.name).trim().toLowerCase() === p.name.toLowerCase());
 
 /** New card pictures: the change for each lesson, plus what was there before. Throws rather than guess. */
 export function planPictures(u, lessons) {
@@ -72,6 +76,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         return changes.length;
       });
       console.log(`${name}: ${done} card pictures changed.`);
+      continue;
+    }
+    if (u.partner) {
+      const mark = db.collection("lessonUpdates").doc(u.id);
+      const all = (await db.collection("brokers").get()).docs.map((d) => d.data());
+      if ((await mark.get()).exists || hasPartner(all, u.partner)) { console.log(`${name}: already in place.`); continue; }
+      if (!(await filesLive("https://ethwiz.it.com", u.files))) throw new Error(`${name}: the new files are not on the site yet. Nothing was changed.`);
+      const b = db.batch(); b.create(db.collection("brokers").doc(String(u.partner.id)), u.partner); b.create(mark, { addedAt: Date.now() }); await b.commit();
+      console.log(`${name}: partner added.`);
       continue;
     }
     const ref = db.collection("lessons").doc(u.id);

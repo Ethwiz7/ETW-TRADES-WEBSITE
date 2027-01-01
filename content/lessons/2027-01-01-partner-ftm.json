@@ -1,0 +1,16 @@
+{
+  "id": "partner-ftm",
+  "files": ["/partners/ftm.png"],
+  "partner": {
+    "id": 1798808400000,
+    "name": "FUNDED TRADER MARKETS",
+    "kind": "Prop firm",
+    "initials": "FT",
+    "color": "#0b0b0f",
+    "image": "/partners/ftm.png",
+    "note": "FTM is a prop firm with 1-step and 2-step challenges, plus instant funded accounts. Trade on MT5, cTrader, TradeLocker or Match-Trader. Use code ETWTRADES at checkout.",
+    "code": "ETWTRADES",
+    "url": "https://fundedtradermarkets.com/ref/omondivincent8310",
+    "order": 2000000000
+  }
+}
