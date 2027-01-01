@@ -32,6 +32,13 @@ export function newLesson(u, neighbour) {
 /** True when the partner is already listed, whoever added it. */
 export const hasPartner = (list, p) => list.some((b) => String(b.id) === String(p.id) || b.url === p.url || String(b.name).trim().toLowerCase() === p.name.toLowerCase());
 
+/** The empty fields to fill on a partner. Anything already written in the admin stays. */
+export function fillPartner(partner, u) {
+  if (!partner) throw new Error("the partner was not found");
+  if (!String(partner.name).toLowerCase().includes(u.nameIncludes.toLowerCase())) throw new Error("the partner has another name");
+  return Object.fromEntries(Object.entries(u.set).filter(([k]) => !partner[k]));
+}
+
 /** New card pictures: the change for each lesson, plus what was there before. Throws rather than guess. */
 export function planPictures(u, lessons) {
   return u.pictures.map((p) => {
@@ -76,6 +83,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         return changes.length;
       });
       console.log(`${name}: ${done} card pictures changed.`);
+      continue;
+    }
+    if (u.partnerUpdate) {
+      const mark = db.collection("lessonUpdates").doc(u.id), ref = db.collection("brokers").doc(u.partnerUpdate.id);
+      if ((await mark.get()).exists) { console.log(`${name}: already in place.`); continue; }
+      const done = await db.runTransaction(async (t) => {
+        const set = fillPartner((await t.get(ref)).data(), u.partnerUpdate);
+        if (Object.keys(set).length) t.update(ref, set);
+        t.create(mark, { addedAt: Date.now() });
+        return Object.keys(set);
+      });
+      console.log(`${name}: partner updated (${done.join(", ") || "nothing to fill"}).`);
       continue;
     }
     if (u.partner) {

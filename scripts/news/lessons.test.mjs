@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filesLive, hasPartner, newLesson, plan, planPictures } from "./lessons.mjs";
+import { fillPartner, filesLive, hasPartner, newLesson, plan, planPictures } from "./lessons.mjs";
 
 const u = { titleIncludes: "NAS100", skipIfIncludes: "/clip.mp4", insertBefore: "<h2>Next</h2>", html: ["<p>new</p>", '<video src="/clip.mp4"></video>'], image: "/a.webp" };
 const lesson = { title: "nas100 breakdown", content: "<p>mine</p><h2>Next</h2><p>end</p>", image: "old" };
@@ -38,4 +38,11 @@ test("a partner already listed is not added twice", () => {
   assert.equal(hasPartner([{ id: 1, name: "FUNDEDNEXT", url: "https://y" }], p), false);
   assert.equal(hasPartner([{ id: 2, name: "Funded Trader Markets ", url: "" }], p), true);
   assert.equal(hasPartner([{ id: 3, name: "FTM", url: "https://x/ref/a" }], p), true);
+});
+test("a partner update fills empty fields only, on the right partner", () => {
+  const u = { nameIncludes: "Funded Trader", set: { offer: "Up to 75% off" } };
+  assert.deepEqual(fillPartner({ name: "FUNDED TRADER MARKETS" }, u), { offer: "Up to 75% off" });
+  assert.deepEqual(fillPartner({ name: "FUNDED TRADER MARKETS", offer: "mine" }, u), {});
+  assert.throws(() => fillPartner({ name: "PEPPERSTONE" }, u), /another name/);
+  assert.throws(() => fillPartner(undefined, u), /not found/);
 });
