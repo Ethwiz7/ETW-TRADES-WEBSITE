@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filesLive, newLesson, plan, planPictures } from "./lessons.mjs";
+import { filesLive, hasPartner, newLesson, plan, planPictures } from "./lessons.mjs";
 
 const u = { titleIncludes: "NAS100", skipIfIncludes: "/clip.mp4", insertBefore: "<h2>Next</h2>", html: ["<p>new</p>", '<video src="/clip.mp4"></video>'], image: "/a.webp" };
 const lesson = { title: "nas100 breakdown", content: "<p>mine</p><h2>Next</h2><p>end</p>", image: "old" };
@@ -32,4 +32,10 @@ test("card pictures: keeps the old one, stops on a wrong or missing lesson", () 
   assert.deepEqual(planPictures(c, { 1: { title: "BULLISH FVG", image: "old" } }), [{ id: "1", image: "/n.webp", before: "old" }]);
   assert.throws(() => planPictures(c, { 1: { title: "AMD" } }), /another title/);
   assert.throws(() => planPictures(c, {}), /not found/);
+});
+test("a partner already listed is not added twice", () => {
+  const p = { id: 5, name: "FUNDED TRADER MARKETS", url: "https://x/ref/a" };
+  assert.equal(hasPartner([{ id: 1, name: "FUNDEDNEXT", url: "https://y" }], p), false);
+  assert.equal(hasPartner([{ id: 2, name: "Funded Trader Markets ", url: "" }], p), true);
+  assert.equal(hasPartner([{ id: 3, name: "FTM", url: "https://x/ref/a" }], p), true);
 });
