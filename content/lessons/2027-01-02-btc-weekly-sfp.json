@@ -1,0 +1,44 @@
+{
+  "create": true,
+  "id": "1798894800000",
+  "after": "1798572900000",
+  "lesson": {
+    "title": "Bitcoin went 610 dollars above an old high, then fell 5,300",
+    "description": "A weekly high, a failed breakout and a 4-hour gap that price barely touched. Why one chart said breakout while the other said sell.",
+    "type": "Article",
+    "category": "Fractal model",
+    "status": "published",
+    "image": "/lessons/card-btc-weekly-sfp.webp"
+  },
+  "files": [
+    "/lessons/card-btc-weekly-sfp.webp",
+    "/lessons/btc-weekly-sfp.webp",
+    "/lessons/btc-4h-fvg.webp"
+  ],
+  "html": [
+    "<p>Two Bitcoin charts from this week, and they only make sense together. The weekly shows why selling made sense. The 4-hour shows where. Times are New York time. Add eight hours for Nairobi.</p>",
+    "<h2>The weekly: one line, touched twice</h2>",
+    "<img src=\"/lessons/btc-weekly-sfp.webp\" alt=\"BTCUSD weekly chart: price goes above the 51,042 high into the weekly fair value gap, fails, and sits at 47,808, with the weekly sellside at 42,459 below\">",
+    "<p>In the week of 30 November, Bitcoin fell from 59,432 to 48,005. A drop that fast leaves a gap, and this one runs from about 57,200 down to 51,040. That is the blue box.</p>",
+    "<p>The week after, price climbed back to 51,042 and stopped. So the bottom of the gap and that week's high are the same price. Anyone who sold there probably had a stop just above it.</p>",
+    "<p>This week price came for those stops. It reached 51,652 on Wednesday evening, 610 dollars over the line, and could not stay there. On the chart it is back at 47,808. That is the swing failure pattern, the <strong>sfp</strong> written on the line.</p>",
+    "<h2>The part that fools people</h2>",
+    "<p>At 9 pm on Wednesday, a 4-hour candle opened under the line. It closed at 51,353, well above it. If the 4-hour was the only chart you had open, you would call that a breakout and buy it.</p>",
+    "<p>But 51,042 is a weekly high. A weekly level needs a weekly close, and the week was not finished. Before you call a breakout, check which chart the level came from.</p>",
+    "<h2>The 4-hour: where to sell</h2>",
+    "<img src=\"/lessons/btc-4h-fvg.webp\" alt=\"BTCUSD 4-hour chart: after the failure inside the weekly gap, a large candle leaves a 4-hour gap from 50,678 to 49,418, price returns to its lower edge and then drops through the sellside low\">",
+    "<ul><li><p><strong>Thursday, 9 am.</strong> One candle fell 1,811 dollars, from 50,896 to 49,085. It left a new gap from 50,678 down to 49,418. Now the 4-hour agreed with the weekly.</p></li><li><p><strong>Thursday, after 5 pm.</strong> Price came back into that gap, but only to about 49,650. That is less than a fifth of the way in.</p></li><li><p><strong>Friday afternoon.</strong> It dropped through 47,646, the low marked Sellside. By 8 pm it had traded at 46,350.</p></li></ul>",
+    "<p>From the top on Wednesday to that low is about 5,300 dollars.</p>",
+    "<h2>If you waited for the middle, you missed it</h2>",
+    "<p>The 50% level of the 4-hour gap is 50,048. Price never got within 390 dollars of it. In the last NAS100 lesson the price filled the whole gap, and here it barely went in. You will not know beforehand which one you are getting, so look at what each entry pays:</p>",
+    "<ul><li><p><strong>Sell at 49,418, stop at 50,750,</strong> just over the gap. You risk 1,332 to make 1,772 at the first low. That is 1.3R.</p></li><li><p><strong>Same entry, stop at 51,700,</strong> over Wednesday's high. You risk 2,282 for the same 1,772. That is 0.8R, so the first low alone does not pay enough.</p></li><li><p><strong>Sell at 50,048.</strong> A better price, and no trade this time.</p></li></ul>",
+    "<p>The big target is the weekly sellside at 42,459. Price has not reached it, and it may never get there. Take some profit at the first low and let the rest try for it.</p>",
+    "<h2>When the idea is wrong</h2>",
+    "<p>A weekly close above 51,042. Then the line did not fail, it broke, and the rest of the blue box is open above it.</p>",
+    "<h2>Try it on your own chart</h2>",
+    "<ol><li><p>Mark last month's weekly highs and lows. Do any of them sit on the edge of a weekly gap?</p></li><li><p>When price goes through one, wait and see where the week closes.</p></li><li><p>If it fails, drop to the 4-hour and look for a gap going the other way.</p></li><li><p>Work out the R before you enter. If the first target pays less than 1R, leave it.</p></li></ol>",
+    "<p>Then go back and count how often it worked. One clean week in Bitcoin proves nothing yet.</p>",
+    "<p>[codes]</p>",
+    "<p><em>Prices up to Thursday were checked against OANDA, and Friday's against Bitstamp, so yours may differ by a few dollars. This lesson is for education and is not a signal.</em></p>"
+  ]
+}
