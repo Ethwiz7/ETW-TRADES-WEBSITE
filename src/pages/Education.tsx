@@ -1,12 +1,14 @@
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { Clock3, Download, FileText, PlayCircle } from "lucide-react";
 import { Breadcrumbs, PageHero, PageShell, usePageMeta } from "@/components/layout";
+import { CodeTickets } from "@/components/codes";
 import { BackToTop, ReadingProgress } from "@/components/reading";
 import { img } from "@/lib/image";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { useCollection, useSettings } from "@/content/hooks";
 import { formatBytes } from "@/lib/upload";
+import { splitCodes } from "@/lib/codes";
 import { readingMinutes, safeHtml, youtubeEmbed } from "@/lib/format";
 import type { Lesson } from "@/content/types";
 import NotFound from "./NotFound";
@@ -138,7 +140,12 @@ export function LessonPage() {
         ) : lesson.image ? (
           <img src={img(lesson.image, 1600)} alt="" fetchPriority="high" decoding="async" className="mx-auto mt-10 h-auto w-full max-w-[940px] rounded-[var(--radius-panel)] bg-mist" />
         ) : null}
-        {lesson.content && <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(lesson.content) }} />}
+        {lesson.content && splitCodes(lesson.content).map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && <CodeTickets />}
+            <div className="prose-etw mx-auto mt-10 max-w-[940px]" dangerouslySetInnerHTML={{ __html: safeHtml(part) }} />
+          </Fragment>
+        ))}
         <div className="mx-auto mt-14 max-w-[940px] border-t border-line pt-8">
           <Link href="/education" className="btn-soft">Back to all lessons</Link>
         </div>
